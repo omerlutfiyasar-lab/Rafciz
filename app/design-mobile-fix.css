@@ -1,0 +1,48 @@
+.design-lab > .popular {
+  position: static !important;
+  inset: auto !important;
+  right: auto !important;
+  top: auto !important;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 24px 20px;
+}
+
+@media (max-width: 600px) {
+  .design-lab > .popular {
+    position: static !important;
+    inset: auto !important;
+    padding: 14px 10px 8px;
+    overflow: hidden;
+  }
+
+  .design-lab > .popular > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .design-lab > .popular > div:first-child span { font-size: 12px; }
+  .design-lab > .popular h1 { margin: 0; font-size: 18px; }
+
+  .design-lab > .popular .template-row {
+    display: flex;
+    grid-template-columns: none;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 1px 4px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .design-lab > .popular .template-row::-webkit-scrollbar { display: none; }
+  .design-lab > .popular .template-row article { flex: 0 0 210px; min-height: 64px; padding: 9px; scroll-snap-align: start; }
+  .design-lab > .popular .template-row article > em { width: 26px; height: 26px; }
+  .design-lab > .popular .template-row small { font-size: 12px; }
+  .design-lab .designer { padding: 0 10px; }
+  .design-lab .designer > aside { padding: 16px; }
+  .design-lab .designer aside h2 { margin: 0 0 12px; }
+  .design-lab .dim-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .design-lab .dim-grid input { min-height: 46px; font-size: 16px; padding: 8px 4px; }
+  .design-lab .dim-grid em { display: none; }
+}

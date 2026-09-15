@@ -1,0 +1,4 @@
+import {env} from "cloudflare:workers";
+const base:Record<string,number>={kitaplik:48,gardirop:37,"tv-unitesi":29,"magaza-rafi":25};
+export async function GET(){try{const q=await env.DB.prepare("SELECT id,likes FROM template_likes").all();const data={...base};for(const x of q.results as any[])data[x.id]=(base[x.id]||0)+Number(x.likes);return Response.json(data)}catch{return Response.json(base)}}
+export async function POST(req:Request){const{id}=await req.json();if(!base[id])return Response.json({error:"Model bulunamadı"},{status:404});await env.DB.prepare("INSERT INTO template_likes(id,likes) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET likes=likes+1").bind(id).run();const q=await env.DB.prepare("SELECT likes FROM template_likes WHERE id=?").bind(id).first<{likes:number}>();return Response.json({likes:base[id]+Number(q?.likes||0)})}

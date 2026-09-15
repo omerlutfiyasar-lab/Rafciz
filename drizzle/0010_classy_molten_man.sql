@@ -1,0 +1,1 @@
+ALTER TABLE `marketplace_jobs` ADD `category` text DEFAULT 'Diğer' NOT NULL;

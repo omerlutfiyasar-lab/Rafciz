@@ -1,0 +1,2 @@
+import {env} from "cloudflare:workers";
+export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){const {id}=await params;const row=await env.DB.prepare("SELECT image_key FROM portfolio_items WHERE id=?").bind(id).first<{image_key:string}>();if(!row)return new Response("Bulunamadı",{status:404});const obj=await env.MEDIA.get(row.image_key);if(!obj)return new Response("Bulunamadı",{status:404});const h=new Headers();obj.writeHttpMetadata(h);h.set("cache-control","public,max-age=86400");return new Response(obj.body,{headers:h})}

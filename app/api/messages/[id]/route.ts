@@ -1,0 +1,3 @@
+import {env} from "cloudflare:workers";
+import {getChatGPTUser} from "../../../chatgpt-auth";
+export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){const u=await getChatGPTUser();if(!u)return Response.json({error:"Giriş gerekli"},{status:401});const {id}=await params,c=await env.DB.prepare("SELECT * FROM conversations WHERE id=? AND (customer_id=? OR pro_id=?)").bind(id,u.id,u.id).first();if(!c)return Response.json({error:"Yetkisiz"},{status:403});const messages=await env.DB.prepare("SELECT * FROM (SELECT id,sender_id,body,created_at FROM direct_messages WHERE conversation_id=? ORDER BY created_at DESC,rowid DESC LIMIT 300) ORDER BY created_at ASC").bind(id).all();return Response.json({conversation:c,messages:messages.results,userId:u.id})}
