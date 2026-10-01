@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -961,6 +961,7 @@ export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
             </button>
           )}
           <div className="cab-model" ref={modelRef}>
+            <CabinetPreviewBoundary>
             <ThreeCabinet ref={renderRef}
               t={T}
               backThickness={backThickness}
@@ -994,6 +995,7 @@ export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
               glassThickness={glassThickness}
               doorGap={doorGap}
             />
+            </CabinetPreviewBoundary>
             <div className="cab-drag-layer">
               {shelfLevels.map((level, i) => (
                 <button
@@ -1421,7 +1423,7 @@ function Stepper({
   min: number;
   max: number;
 }) {
-  const change = (n: number) => set(Math.max(min, Math.min(max, n)));
+  const change = (n: number) => set(Math.max(min, Math.min(max, Math.round(n))));
   return (
     <div className="cab-stepper">
       <span>{label}</span>
@@ -1474,4 +1476,10 @@ function materialLabel(v: PartMaterial) {
     glass: "Cam",
     hardware: "Hırdavat",
   }[v];
+}
+
+class CabinetPreviewBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true}}
+  render(){return this.state.failed?<div role="alert" className="cab-preview-error"><p>3D görüntü yenilenemedi. Tasarım ayarların bu ekranda korunuyor.</p><button type="button" onClick={()=>this.setState({failed:false})}>3D görüntüyü tekrar aç</button></div>:this.props.children}
 }

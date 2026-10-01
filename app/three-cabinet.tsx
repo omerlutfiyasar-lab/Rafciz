@@ -5,7 +5,6 @@ import {renderThreePng} from "../lib/render-export";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {cabinetDoorLayout, compileCabinetManufacturing, type CabinetDoor} from "../lib/manufacturing/cabinet";
 import { backPanelDimensions, backDepthDeduction } from "../lib/manufacturing/back-panel";
-function supportsWebGL(){try{const canvas=document.createElement("canvas");return Boolean(canvas.getContext("webgl2")||canvas.getContext("webgl"))}catch{return false}}
 type DrawerGroup = {
   id: number;
   qty: number;
@@ -84,6 +83,7 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
   glassTone,
 }: Props, captureRef) {
   const ref = useRef<HTMLDivElement>(null);
+  const renderer = useRef<THREE.WebGLRenderer|null>(null);
   const active = useRef<{renderer:THREE.WebGLRenderer,scene:THREE.Scene,camera:THREE.PerspectiveCamera}|null>(null);
   const fitView = useRef<()=>void>(()=>{});
   useImperativeHandle(captureRef,()=>({fit:()=>fitView.current(),capture:()=>{
@@ -94,15 +94,12 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (!supportsWebGL()) {
-      el.classList.add("no-webgl");
-      return () => el.classList.remove("no-webgl");
-    }
     const s = new THREE.Scene(),
       c = new THREE.PerspectiveCamera(32, 1, 1, 100);
     let r: THREE.WebGLRenderer;
     try {
-      r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+      r = renderer.current ?? new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer.current = r;
     } catch {
       el.classList.add("no-webgl");
       return () => el.classList.remove("no-webgl");
@@ -115,7 +112,7 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.08;
     active.current={renderer:r,scene:s,camera:c};
-    el.appendChild(r.domElement);
+    if(r.domElement.parentNode!==el)el.appendChild(r.domElement);
     c.position.set(5, 3.5, 8);
     c.lookAt(0, 2.2, 0);
     s.add(new THREE.HemisphereLight(0xfff1db, 0x30241c, 2.4));
@@ -273,7 +270,8 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
                 : sectionDoorWidth;
       const side=manufacturing.parts.find(p=>p.id===`drawer-side-${group.id}`)!,
         rail=manufacturing.parts.find(p=>p.id===`drawer-rail-${group.id}`)!,
-        bottom=manufacturing.parts.find(p=>p.id===`drawer-bottom-${group.id}`)!;
+        bottom=manufacturing.parts.find(p=>p.id===`drawer-bottom-${group.id}`);
+      if(!side || !rail || !bottom)continue;
       for (let i = 0; i < group.qty; i++) {
         const outer=bottom.w*scale,length=side.w*scale,frontBottom=drawerBase+i*(frontHeight+doorGap)*scale,
           boxBottom=Math.max(T,frontBottom+T),boxFront=D/2-(group.front==="external"?0:T),boxZ=boxFront-length/2;
@@ -490,8 +488,7 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
       });
       [mat, dark, glass, metal, floor.material].forEach((m) => m.dispose());
       tex.dispose();
-      r.dispose();
-      el.removeChild(r.domElement);
+
     };
   }, [
     t,
@@ -526,6 +523,11 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
     tone,
     glassTone,
   ]);
+  useEffect(()=>()=>{
+    const current=renderer.current;
+    renderer.current=null;
+    if(current){current.dispose();current.forceContextLoss();current.domElement.remove()}
+  },[]);
   return <div ref={ref} className="three-cabinet" aria-label="Üç boyutlu dolap modeli"><svg className="webgl-fallback" viewBox="0 0 420 520" role="img" aria-label="Ölçülü dolap ön görünüşü"><rect x="52" y="24" width="316" height="442" rx="3" fill={tone} stroke="#30231d" strokeWidth="12"/>{Array.from({length:Math.max(0,sections-1)},(_,i)=><line key={`section-${i}`} x1={52+(i+1)*316/sections} y1="30" x2={52+(i+1)*316/sections} y2="460" stroke="#30231d" strokeWidth="8"/>)}{Array.from({length:shelves},(_,i)=><line key={`shelf-${i}`} x1="58" y1={70+(i+1)*340/(shelves+1)} x2="362" y2={70+(i+1)*340/(shelves+1)} stroke="#4a3429" strokeWidth="6"/>)}{door!=="open"&&!open&&Array.from({length:Math.max(1,doorCount??sections)},(_,i)=><rect key={`door-${i}`} x={58+i*304/Math.max(1,doorCount??sections)} y="30" width={304/Math.max(1,doorCount??sections)} height="430" fill={door==="glass"?glassTone:tone} fillOpacity={door==="glass"?.58:.94} stroke="#5a4032" strokeWidth="3"/>)}<text x="210" y="505" textAnchor="middle">{w} × {h} × {d} cm · 3D desteklenmeyen cihazda ön görünüş</text></svg></div>;
 });
 export default ThreeCabinet;
