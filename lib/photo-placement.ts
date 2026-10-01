@@ -21,22 +21,33 @@ export function layoutPhotoModules<T extends PhotoPlacementModule>(modules: T[],
 const intersects = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) => a.x < b.x + b.width - .15 && a.x + a.width > b.x + .15 && a.y < b.y + b.height - .15 && a.y + a.height > b.y + .15;
 
 /** Keeps a photo placement inside the measured wall and rejects module overlaps. */
-export function movePhotoModule<T extends PhotoPlacementModule>(modules: T[], d: PhotoWallDimensions, id: number, proposedX: number, proposedY: number) {
+export function movePhotoModule<T extends PhotoPlacementModule>(modules: T[], d: PhotoWallDimensions, id: number, proposedX: number, proposedY: number, options: {snap?:boolean} = {}) {
   const target = modules.find(module => module.id === id);
   if (!target) return { modules, moved: false, reason: "missing" as const };
   const side = target.wall ?? "back", layout = layoutPhotoModules(modules, d, side), current = layout.find(item => item.m.id === id);
   if (!current) return { modules, moved: false, reason: "missing" as const };
   if(!Number.isFinite(proposedX)||!Number.isFinite(proposedY)||current.width>100||current.height>100)return {modules,moved:false,reason:"outside" as const};
-  let x = clamp(proposedX, 0, Math.max(0, 100 - current.width)), y = clamp(proposedY, 0, Math.max(0, 100 - current.height));
-  const sideWidth = widthForWall(side, d), xCm = x / 100 * sideWidth, yCm = y / 100 * d.wallH;
-  if (Math.abs(xCm) <= 4) x = 0;
-  if (Math.abs(sideWidth - (xCm + target.w)) <= 4) x = Math.max(0, 100 - current.width);
-  if (Math.abs(yCm) <= 4) y = 0;
-  if (Math.abs(d.wallH - (yCm + target.h)) <= 4) y = Math.max(0, 100 - current.height);
-  const candidate = { x, y, width: current.width, height: current.height };
-  if (layout.some(item => item.m.id !== id && intersects(candidate, item))) return { modules, moved: false, reason: "overlap" as const };
-  const next=modules.map(module => module.id === id ? { ...module, photoX: x, photoY: y } : module);
-  const physical=roomLayout(next.map(m=>({...m,d:m.d??0})),d.wallW,d.wallH,d.leftWallW,d.rightWallW);
-  if(physical.collisions.some(pair=>pair.includes(id)))return {modules,moved:false,reason:"overlap" as const};
-  return { modules: next, moved: true, reason: null };
+  const sideWidth = widthForWall(side, d);
+  const x=clamp(proposedX,0,Math.max(0,100-current.width)), y=clamp(proposedY,0,Math.max(0,100-current.height));
+  const xs=[x],ys=[y];
+  if(options.snap!==false){
+    const xEdges=[0,100-current.width], yEdges=[0,100-current.height];
+    for(const item of layout.filter(item=>item.m.id!==id)){
+      xEdges.push(item.x,item.x+item.width,item.x-current.width,item.x+item.width-current.width);
+      yEdges.push(item.y,item.y+item.height,item.y-current.height,item.y+item.height-current.height);
+    }
+    const nearbyX=xEdges.filter(v=>v>=0&&v<=100-current.width&&Math.abs(v-x)*sideWidth/100<=4);
+    const nearbyY=yEdges.filter(v=>v>=0&&v<=100-current.height&&Math.abs(v-y)*d.wallH/100<=4);
+    nearbyX.sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));nearbyY.sort((a,b)=>Math.abs(a-y)-Math.abs(b-y));
+    xs.unshift(...nearbyX);ys.unshift(...nearbyY);
+  }
+  for(const nextX of [...new Set(xs)])for(const nextY of [...new Set(ys)]){
+    const candidate={x:nextX,y:nextY,width:current.width,height:current.height};
+    if(layout.some(item=>item.m.id!==id&&intersects(candidate,item)))continue;
+    const next=modules.map(module=>module.id===id?{...module,photoX:nextX,photoY:nextY}:module);
+    const physical=roomLayout(next.map(m=>({...m,d:m.d??0})),d.wallW,d.wallH,d.leftWallW,d.rightWallW);
+    if(physical.collisions.some(pair=>pair.includes(id)))continue;
+    return {modules:next,moved:true,reason:null};
+  }
+  return {modules,moved:false,reason:"overlap" as const};
 }

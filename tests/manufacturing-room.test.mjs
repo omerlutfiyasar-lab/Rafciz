@@ -61,11 +61,11 @@ test("compiles wall modules into panels, drawers and hardware", async (t) => {
   const {fitRoomModule}=await vite.ssrLoadModule("/lib/room-layout.ts");
   const tall={...base,w:60,h:220};
   const fitted=fitRoomModule([tall],upper,420,260,300,300);
-  assert.equal(fitted.offset,60);
+  assert.ok(Math.abs(roomLayout([tall,fitted],420,260,300,300).placements[1].bounds.x+210-60)<1e-8);
   assert.equal(roomLayout([tall,fitted],420,260,300,300).collisions.length,0);
   assert.equal(fitRoomModule([tall],upper,80,260,300,300),null);
   const corner=fitRoomModule([base],{...base,id:4,wall:"left"},420,260,300,300);
-  assert.ok(corner.offset>=58);
+  assert.ok(roomLayout([base,corner],420,260,300,300).placements[1].bounds.z>=58-1e-8);
   const layout=roomLayout([base,upper],420,260,300,300);
   assert.equal(layout.placements[0].x,layout.placements[1].x);
   assert.equal(layout.placements[1].bounds.y,162);

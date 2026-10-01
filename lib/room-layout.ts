@@ -27,13 +27,33 @@ export function roomLayout(modules:Module[],width:number,height:number,leftWidth
   return {placements,collisions};
 }
 
-// Try the row end first, then free centimetre positions. Only the new module
-// moves; existing user placements are preserved, including corner clearances.
+// Prefer actual cabinet edges, including manually moved and fractional sizes.
+// Preserve every existing module and validate in 3D, including room corners.
 export function fitRoomModule<T extends Module>(modules:T[], candidate:T, width:number,height:number,leftWidth:number,rightWidth:number):T|null {
- const wall=candidate.wall??"back", row=modules.filter(m=>(m.wall??"back")===wall&&(m.type==="wall")===(candidate.type==="wall")).reduce((sum,m)=>sum+m.w,0);
- const limit=wall==="back"?width:wall==="left"?leftWidth:rightWidth;
- for(const start of [row,...Array.from({length:Math.max(0,Math.floor(Math.min(limit,10000)-candidate.w)+1)},(_,i)=>i)]){
-  const item={...candidate,offset:start-row,photoX:undefined,photoY:undefined};
+ const wall=candidate.wall??"back", limit=wall==="back"?width:wall==="left"?leftWidth:rightWidth;
+ if(![limit,height,candidate.w,candidate.h,candidate.d].every(Number.isFinite)||candidate.w<=0||candidate.h<=0||candidate.w>limit||candidate.h>height)return null;
+ const layout=roomLayout(modules,width,height,leftWidth,rightWidth);
+ const peers=modules.filter(m=>(m.wall??"back")===wall).map(m=>{
+  const p=layout.placements.find(p=>p.id===m.id)!;
+  return {m,left:wall==="back"?p.bounds.x+width/2:p.bounds.z,bottom:p.bounds.y};
+ });
+ const sameRow=peers.filter(p=>(p.m.type==="wall")===(candidate.type==="wall"));
+ const positions:Array<{left:number;bottom:number}>=[];
+ for(const p of sameRow){
+  positions.push({left:p.left+p.m.w,bottom:p.bottom},{left:p.left-candidate.w,bottom:p.bottom});
+  positions.push({left:p.left+p.m.w,bottom:p.bottom+p.m.h-candidate.h},{left:p.left-candidate.w,bottom:p.bottom+p.m.h-candidate.h});
+ }
+ // With no matching row yet, an upper cabinet starts directly above a lower one.
+ const stackPeers=candidate.type==="wall"?[...peers.filter(p=>p.m.type!=="wall"),...sameRow]:peers;
+ for(const p of stackPeers)for(const left of [p.left,p.left+p.m.w-candidate.w]){
+  positions.push({left,bottom:p.bottom+p.m.h},{left,bottom:p.bottom-candidate.h});
+ }
+ const defaultBottom=candidate.type==="wall"?Math.max(0,height*.9-candidate.h):0;
+ positions.push({left:0,bottom:defaultBottom});
+ for(let left=1;left<=Math.min(limit-candidate.w,10000);left++)positions.push({left,bottom:defaultBottom});
+ for(const pos of positions){
+  if(pos.left<-.001||pos.bottom<-.001||pos.left+candidate.w>limit+.001||pos.bottom+candidate.h>height+.001)continue;
+  const item={...candidate,offset:0,photoX:pos.left/limit*100,photoY:(height-pos.bottom-candidate.h)/height*100};
   const result=roomLayout([...modules,item],width,height,leftWidth,rightWidth);
   if(!result.placements.at(-1)?.outside&&!result.collisions.some(pair=>pair.includes(item.id)))return item;
  }

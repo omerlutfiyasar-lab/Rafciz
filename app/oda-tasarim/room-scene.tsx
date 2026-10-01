@@ -664,7 +664,7 @@ export default function RoomScene(p: Props) {
           let left=(side==="back"?center.x/S+p.wallW/2:center.z/S)-mod.w/2;
           let top=p.wallH-center.y/S-mod.h/2;
           if(p.snap){left=Math.round(left/5)*5;top=Math.round(top/5)*5}
-          const result=movePhotoModule(p.modules,{wallW:p.wallW,wallH:p.wallH,leftWallW:p.leftWallW,rightWallW:p.rightWallW},active,left/wallWidth*100,top/p.wallH*100);
+          const result=movePhotoModule(p.modules,{wallW:p.wallW,wallH:p.wallH,leftWallW:p.leftWallW,rightWallW:p.rightWallW},active,left/wallWidth*100,top/p.wallH*100,{snap:p.snap});
           if(result.moved){const changed=result.modules.find(m=>m.id===active)!;proposal={x:changed.photoX!,y:changed.photoY!};const placed=roomLayout(result.modules,p.wallW,p.wallH,p.leftWallW,p.rightWallW).placements.find(m=>m.id===active)!;moving.position.set(placed.x*S,placed.y*S,placed.z*S)}
         }
       }
