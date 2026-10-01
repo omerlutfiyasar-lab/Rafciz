@@ -110,6 +110,7 @@ const cabinetPresets: CabinetPreset[] = [
   { id: "display", name: "Camlı teşhir dolabı", detail: "120 × 220 × 45", type: "store", door: "glass", w: 120, h: 220, d: 45, shelves: 5, dividers: 1, doorCount: 2, hanger: false, tone: "#42454a", baseType: "plinth", baseHeight: 8, drawerGroups: [] },
 ];
 export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
+  const [leftPanel, setLeftPanel] = useState(false), [rightPanel, setRightPanel] = useState(false), [topPanel, setTopPanel] = useState(false);
   const [type, setType] = useState<Type>("wardrobe"),
     [door, setDoor] = useState<Door>("hinged"),
     [w, setW] = useState(180),
@@ -538,7 +539,7 @@ export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
     a.click();
   };
   return (
-    <main className={`cab${mobileFit ? " mobile-fit" : ""}`}>
+    <main className={`cab cabinet-workspace${mobileFit ? " mobile-fit" : ""}${leftPanel ? " cab-left-open" : ""}${rightPanel ? " cab-right-open" : ""}${topPanel ? " cab-top-open" : ""}`}>
       <header>
         <div className="brand">
           <i>
@@ -553,6 +554,11 @@ export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
           <ArrowLeft />
           Raf atölyesine dön
         </button>
+        <nav className="cab-panel-toggles" aria-label="Panel görünürlüğü">
+          <button type="button" aria-pressed={leftPanel} aria-controls="cab-left-panel" onClick={()=>setLeftPanel(v=>!v)}>Sol panel</button>
+          <button type="button" aria-pressed={topPanel} onClick={()=>setTopPanel(v=>!v)}>Üst panel</button>
+          <button type="button" aria-pressed={rightPanel} aria-controls="cab-right-panel" onClick={()=>setRightPanel(v=>!v)}>Sağ panel</button>
+        </nav>
       </header>
       <DesignStorage
         kind="cabinet"
@@ -577,137 +583,7 @@ export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
         </div>
       </section>
       <div className="cab-grid">
-        {drawers > 0 && (
-          <section className="slide-config drawer-config card">
-            <div>
-              <h2>Çekmece rayı ve maliyeti</h2>
-              <p>Rayın yan boşluğu çekmece kutusu enine otomatik uygulanır.</p>
-            </div>
-            <label>
-              <span>Ray seçimi</span>
-              <select
-                value={drawerRail}
-                onChange={(e) => chooseDrawer(e.target.value as DrawerRail)}
-              >
-                <option value="white">Tek açılım beyaz ray · toplam 2,5 cm</option>
-                <option value="telescopic">Teleskopik bilyalı ray</option>
-                <option value="samet">Samet frenli gizli ray · toplam 1 cm</option>
-                <option value="blum">Blum frenli gizli ray</option>
-                <option value="custom">Özel / başka marka</option>
-              </select>
-            </label>
-            <N
-              label="Toplam ray payı"
-              v={drawerGap * 2}
-              set={(v) => {
-                setDrawerGap(v / 2);
-                setDrawerRail("custom");
-              }}
-              step={0.1}
-            />
-            <N
-              label="Ray uzunluğu"
-              v={drawerLength}
-              set={(v) => setDrawerLength(v)}
-              step={5}
-            />
-            <N
-              label="Çekmece yan yüksekliği"
-              v={drawerSideHeight}
-              set={setDrawerSideHeight}
-              step={0.5}
-            />
-            <N
-              label="Yan / iç kayıt farkı"
-              v={drawerInnerHeightOffset}
-              set={(v) => setDrawerInnerHeightOffset(Math.min(v, drawerSideHeight - 0.5))}
-              step={0.5}
-            />
-            <Money
-              label="Takım alış maliyeti"
-              v={drawerCost}
-              set={(v) => {
-                setDrawerCost(v);
-                setDrawerRail("custom");
-              }}
-            />
-            <div className="slide-result">
-              <small>Dolap iç açıklığı</small>
-              <b>{sectionW.toFixed(1)} cm</b>
-              <small>Toplam ray payı</small>
-              <b>{(drawerGap * 2).toFixed(1)} cm</b>
-              <small>Çekmece dış kasa eni</small>
-              <b>{drawerOuterWidth.toFixed(1)} cm</b>
-              <small>İç ön / arka kayıt kesimi</small>
-              <b>{drawerInnerRecordWidth.toFixed(1)} cm</b>
-              <small>Yan / iç kayıt yüksekliği</small>
-              <b>{drawerSideHeight.toFixed(1)} / {drawerInnerHeight.toFixed(1)} cm</b>
-              <small>{drawers} takım ray maliyeti</small>
-              <b>{(drawers * drawerCost).toLocaleString("tr-TR")} ₺</b>
-            </div>
-          </section>
-        )}
-        {door === "sliding" && (
-          <section className="slide-config card">
-            <div>
-              <h2>Sürgülü kapak ray sistemi</h2>
-              <p>
-                Seçilen raya göre kapak boşluğu ve bindirme otomatik hesaplanır.
-              </p>
-            </div>
-            <label>
-              <span>Ray tipi</span>
-              <select
-                value={slideSystem}
-                onChange={(e) => chooseSlide(e.target.value as Slide)}
-              >
-                <option value="bottom">Alt taşıyıcılı çift ray</option>
-                <option value="aluminum">Alüminyum çerçeveli ray</option>
-                <option value="top">Üstten askılı ray</option>
-                <option value="custom">Özel / başka marka</option>
-              </select>
-            </label>
-            <N
-              label="Toplam ray boşluğu"
-              v={trackDrop}
-              set={(v) => {
-                setTrackDrop(v);
-                setSlideSystem("custom");
-              }}
-              step={0.1}
-            />
-            <N
-              label="Kapak bindirmesi"
-              v={slideOverlap}
-              set={(v) => {
-                setSlideOverlap(v);
-                setSlideSystem("custom");
-              }}
-              step={0.1}
-            />
-            <Stepper
-              label="Ray adedi"
-              value={trackCount}
-              set={(v) => {
-                setTrackCount(v);
-                setSlideSystem("custom");
-              }}
-              min={1}
-              max={3}
-            />
-            <div className="slide-result">
-              <small>Hesaplanan kapak</small>
-              <b>
-                {(
-                  (W + slideOverlap * (Math.max(2, doorCount) - 1)) /
-                  Math.max(2, doorCount)
-                ).toFixed(1)}{" "}
-                × {(H - trackDrop).toFixed(1)} cm
-              </b>
-            </div>
-          </section>
-        )}
-        <aside className="cab-controls card">
+        <aside id="cab-left-panel" className="cab-controls card">
           <h2>1. Dolap türü</h2>
           <select
             value={type}
@@ -1179,7 +1055,138 @@ export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
             </span>
           </div>
         </section>
-        <aside className="cab-list card">
+        <aside id="cab-right-panel" className="cab-list card">
+        {drawers > 0 && (
+          <section className="slide-config drawer-config card">
+            <div>
+              <h2>Çekmece rayı ve maliyeti</h2>
+              <p>Rayın yan boşluğu çekmece kutusu enine otomatik uygulanır.</p>
+            </div>
+            <label>
+              <span>Ray seçimi</span>
+              <select
+                value={drawerRail}
+                onChange={(e) => chooseDrawer(e.target.value as DrawerRail)}
+              >
+                <option value="white">Tek açılım beyaz ray · toplam 2,5 cm</option>
+                <option value="telescopic">Teleskopik bilyalı ray</option>
+                <option value="samet">Samet frenli gizli ray · toplam 1 cm</option>
+                <option value="blum">Blum frenli gizli ray</option>
+                <option value="custom">Özel / başka marka</option>
+              </select>
+            </label>
+            <N
+              label="Toplam ray payı"
+              v={drawerGap * 2}
+              set={(v) => {
+                setDrawerGap(v / 2);
+                setDrawerRail("custom");
+              }}
+              step={0.1}
+            />
+            <N
+              label="Ray uzunluğu"
+              v={drawerLength}
+              set={(v) => setDrawerLength(v)}
+              step={5}
+            />
+            <N
+              label="Çekmece yan yüksekliği"
+              v={drawerSideHeight}
+              set={setDrawerSideHeight}
+              step={0.5}
+            />
+            <N
+              label="Yan / iç kayıt farkı"
+              v={drawerInnerHeightOffset}
+              set={(v) => setDrawerInnerHeightOffset(Math.min(v, drawerSideHeight - 0.5))}
+              step={0.5}
+            />
+            <Money
+              label="Takım alış maliyeti"
+              v={drawerCost}
+              set={(v) => {
+                setDrawerCost(v);
+                setDrawerRail("custom");
+              }}
+            />
+            <div className="slide-result">
+              <small>Dolap iç açıklığı</small>
+              <b>{sectionW.toFixed(1)} cm</b>
+              <small>Toplam ray payı</small>
+              <b>{(drawerGap * 2).toFixed(1)} cm</b>
+              <small>Çekmece dış kasa eni</small>
+              <b>{drawerOuterWidth.toFixed(1)} cm</b>
+              <small>İç ön / arka kayıt kesimi</small>
+              <b>{drawerInnerRecordWidth.toFixed(1)} cm</b>
+              <small>Yan / iç kayıt yüksekliği</small>
+              <b>{drawerSideHeight.toFixed(1)} / {drawerInnerHeight.toFixed(1)} cm</b>
+              <small>{drawers} takım ray maliyeti</small>
+              <b>{(drawers * drawerCost).toLocaleString("tr-TR")} ₺</b>
+            </div>
+          </section>
+        )}
+        {door === "sliding" && (
+          <section className="slide-config card">
+            <div>
+              <h2>Sürgülü kapak ray sistemi</h2>
+              <p>
+                Seçilen raya göre kapak boşluğu ve bindirme otomatik hesaplanır.
+              </p>
+            </div>
+            <label>
+              <span>Ray tipi</span>
+              <select
+                value={slideSystem}
+                onChange={(e) => chooseSlide(e.target.value as Slide)}
+              >
+                <option value="bottom">Alt taşıyıcılı çift ray</option>
+                <option value="aluminum">Alüminyum çerçeveli ray</option>
+                <option value="top">Üstten askılı ray</option>
+                <option value="custom">Özel / başka marka</option>
+              </select>
+            </label>
+            <N
+              label="Toplam ray boşluğu"
+              v={trackDrop}
+              set={(v) => {
+                setTrackDrop(v);
+                setSlideSystem("custom");
+              }}
+              step={0.1}
+            />
+            <N
+              label="Kapak bindirmesi"
+              v={slideOverlap}
+              set={(v) => {
+                setSlideOverlap(v);
+                setSlideSystem("custom");
+              }}
+              step={0.1}
+            />
+            <Stepper
+              label="Ray adedi"
+              value={trackCount}
+              set={(v) => {
+                setTrackCount(v);
+                setSlideSystem("custom");
+              }}
+              min={1}
+              max={3}
+            />
+            <div className="slide-result">
+              <small>Hesaplanan kapak</small>
+              <b>
+                {(
+                  (W + slideOverlap * (Math.max(2, doorCount) - 1)) /
+                  Math.max(2, doorCount)
+                ).toFixed(1)}{" "}
+                × {(H - trackDrop).toFixed(1)} cm
+              </b>
+            </div>
+          </section>
+        )}
+
           <section className="cab-optimization">
             <h2>Plaka yerleşimi</h2>
             <p>
