@@ -31,6 +31,7 @@ const tones=[["Beyaz","#eeeae1"],["Kaşmir","#b8aa99"],["Meşe","#bd8c57"],["Cev
 const presets=[{name:"Kitapçı duvarı",wallW:500,wallH:270,types:["shelf","shelf","shelf","shelf","shelf"]},{name:"Mutfak düz hat",wallW:420,wallH:260,types:["tall","base","base","base","wall","wall"]},{name:"Gardırop duvarı",wallW:360,wallH:260,types:["wardrobe","wardrobe","wardrobe"]},{name:"Mağaza + banko",wallW:520,wallH:280,types:["shelf","shelf","counter","shelf"]}] as const;
 const fresh=()=>[{...library.tall,id:1},{...library.base,id:2},{...library.base,id:3},{...library.wall,id:4,offset:60}];
 export default function RoomDesigner(){
+ const[hideLeftPanel,setHideLeftPanel]=useState(false),[hideRightPanel,setHideRightPanel]=useState(false),[hideTopPanel,setHideTopPanel]=useState(true);
  const[production,setProduction]=useState<ProductionSettings|undefined>();
  const[measureAccess,setMeasureAccess]=useState<MeasureAccess|null>(null),[accessMessage,setAccessMessage]=useState("");
  const canMeasure=measureAccess?.allowed===true;
@@ -60,7 +61,7 @@ export default function RoomDesigner(){
  const design:RoomDesign={production,wallW,wallH,leftWallW,rightWallW,leftWall,rightWall,mods,photoPerspective};
  const restoreDesign=(x:RoomDesign,photo:string)=>{setProduction(productionSchema.safeParse(x.production).success?x.production:undefined);setWallW(x.wallW);setWallH(x.wallH);setLeftWallW(x.leftWallW);setRightWallW(x.rightWallW);setLeftWall(x.leftWall);setRightWall(x.rightWall);setMods(x.mods);setSelected(x.mods[0]?.id??0);setActiveWall(x.mods[0]?.wall??"back");setWallImage(photo);setPhotoPerspective(isValidPhotoQuad(x.photoPerspective)?x.photoPerspective:DEFAULT_PHOTO_QUAD);undo.current=[];redo.current=[]};
  const selectModule=useCallback((id:number)=>{setSelected(id)},[]);
- return <main className={`room-studio easy-room ${leftWall?"has-left-wall":""} ${rightWall?"has-right-wall":""} ${presentation?"presentation-mode":""} ${mobilePanel?`mobile-${mobilePanel}-open`:""}`}>
+ return <main className={`room-studio easy-room ${hideLeftPanel?"hide-left-panel":""} ${hideRightPanel?"hide-right-panel":""} ${hideTopPanel?"hide-top-panel":""} ${leftWall?"has-left-wall":""} ${rightWall?"has-right-wall":""} ${presentation?"presentation-mode":""} ${mobilePanel?`mobile-${mobilePanel}-open`:""}`}>
   <div className="studio-access" role="status"><strong>Furnecto tasarım alanı</strong><span>Müşteri olarak mobilya ve renk taslağı oluşturabilir, fotoğrafında görebilirsin. Kesin ölçü düzenleme ve render indirme aktif Usta Pro erişimiyle açılır.</span>{!canMeasure&&<Link href="/uyelik">Usta Pro erişimini incele</Link>}{accessMessage&&<em>{accessMessage}</em>}</div>
   <div className="studio-caution">Renkler ekrana ve gerçek malzemeye göre değişir. Üretimden önce ölçüleri ve malzemeyi yerinde usta ile doğrulayın. Furnecto tasarım ve eşleşmeyi kolaylaştırır; bağımsız ustanın uygulama ve malzeme seçiminden, kanunun izin verdiği ölçüde, sorumlu değildir. <Link href="/yasal#kullanim">Koşullar</Link></div>
   <header>
@@ -84,7 +85,12 @@ export default function RoomDesigner(){
 <button className="open-all" onClick={()=>setDoorsOpen(x=>!x)}>
 <DoorOpen/>{doorsOpen?"Kapakları kapat":"Kapakları aç"}</button>
 </div>
-</header><DesignStorage kind="room" data={design} onLoad={restoreDesign} photo={wallImage} defaultName="Duvar projem"/>
+</header>
+<nav className="studio-panel-toggles" aria-label="Panel görünürlüğü">
+<button className="side-panel-toggle" aria-pressed={!hideLeftPanel} aria-controls="studio-left-panel" onClick={()=>setHideLeftPanel(x=>!x)}>Sol panel</button>
+<button aria-pressed={!hideTopPanel} onClick={()=>setHideTopPanel(x=>!x)}>Üst panel</button>
+<button className="side-panel-toggle" aria-pressed={!hideRightPanel} aria-controls="studio-right-panel" onClick={()=>setHideRightPanel(x=>!x)}>Sağ panel</button>
+</nav><DesignStorage kind="room" data={design} onLoad={restoreDesign} photo={wallImage} defaultName="Duvar projem"/>
   <div className="preset-bar">
 <b>Hazır yerleşim:</b>{presets.map(p=>
 <button key={p.name} onClick={()=>applyPreset(p)}>{p.name}</button>)}<button onClick={()=>{commit([]);setSelected(0)}}>Boş duvar</button>
@@ -111,7 +117,7 @@ export default function RoomDesigner(){
 </div>
   {mobilePanel&&<button className="mobile-sheet-backdrop" aria-label="Paneli kapat" onClick={()=>setMobilePanel(null)}/>}
   <div className="room-layout easy-layout" key={activeWall}>
-   <aside className="room-library">
+   <aside id="studio-left-panel" className="room-library">
 <div className="mobile-sheet-head"><b>{mobilePanel==="wall"?"Duvarı hazırla":"Modül ekle"}</b><button onClick={()=>setMobilePanel(null)} aria-label="Paneli kapat"><X/></button></div>
 <div className="wall-setup-block">
 <div className="panel-step">
@@ -221,7 +227,7 @@ export default function RoomDesigner(){
 </span>
 </div>
 </section>
-   <aside className="module-editor" key={selected}>{current?<>
+   <aside id="studio-right-panel" className="module-editor" key={selected}>{current?<>
 <div className="mobile-sheet-head"><b>Modülü düzenle</b><button onClick={()=>setMobilePanel(null)} aria-label="Paneli kapat"><X/></button></div>
 <div className="panel-step">
 <b>3</b>

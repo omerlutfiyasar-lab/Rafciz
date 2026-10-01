@@ -135,3 +135,28 @@ body:has(.easy-room) .quick-links{display:none!important}
 .webgl-photo .css-cabinet{border:0!important;box-shadow:none;transform:none}
 .webgl-photo .css-cabinet:before,.webgl-photo .css-inner,.webgl-photo .css-support{opacity:0}
 .webgl-photo .css-cabinet.selected{outline:2px solid #ff7417;outline-offset:2px}
+
+/* Panels can be collapsed without removing the controls used to reopen them. */
+body:has(.easy-room){overflow:auto}
+.easy-room{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.easy-room>header,.easy-room>.studio-panel-toggles,.easy-room>.studio-access,.easy-room>.studio-caution,.easy-room>.design-storage,.easy-room>.preset-bar,.easy-room>.top-wall-choice,.easy-room>.side-wall-dims{flex-shrink:0}
+.easy-room .easy-layout{flex:1;min-height:260px;height:auto!important}
+.studio-panel-toggles{display:flex;justify-content:center;gap:8px;padding:6px 12px;min-height:44px;background:#20262b;border-bottom:1px solid #394149}
+.studio-panel-toggles button{min-height:32px;padding:4px 14px;border:1px solid #596770;border-radius:7px;background:#151b1f;color:#fff;font-size:13px;cursor:pointer}
+.studio-panel-toggles button[aria-pressed="true"]{border-color:#f47a20;background:#432b1e}
+.easy-room.hide-top-panel>.studio-access,.easy-room.hide-top-panel>.studio-caution,.easy-room.hide-top-panel>.design-storage,.easy-room.hide-top-panel>.preset-bar,.easy-room.hide-top-panel>.top-wall-choice,.easy-room.hide-top-panel>.side-wall-dims{display:none!important}
+.easy-room.presentation-mode>.studio-panel-toggles{display:none}
+@media(min-width:901px){
+ .easy-room .easy-layout{grid-template-columns:var(--left-panel-width,238px) minmax(0,1fr) var(--right-panel-width,286px)}
+ .easy-room .room-stage{grid-column:2;grid-row:1;min-width:0;min-height:0}
+ .easy-room .room-library{grid-column:1;grid-row:1;min-height:0;overflow-y:auto;padding-bottom:30px}
+ .easy-room .module-editor{grid-column:3;grid-row:1;min-height:0;overflow-y:auto;padding-bottom:30px}
+ .easy-room.hide-left-panel{--left-panel-width:0px}
+ .easy-room.hide-right-panel{--right-panel-width:0px}
+ .easy-room.hide-left-panel .room-library,.easy-room.hide-right-panel .module-editor{display:none}
+}
+@media(max-width:900px){
+ .studio-panel-toggles .side-panel-toggle{display:none}
+ .easy-room .easy-layout{min-height:280px}
+ .easy-room .room-library,.easy-room .module-editor{touch-action:pan-y;overflow-y:auto}
+}

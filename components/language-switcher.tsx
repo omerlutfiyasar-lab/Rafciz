@@ -513,6 +513,7 @@ Object.assign(d,{
     "ar": "اسحب الأثاث إلى الموضع المطلوب في الصورة · تستخدم الصورة المنزّلة الموضع نفسه"
   }
 });
+Object.assign(d,{"Sol panel":{en:"Left panel",de:"Linker Bereich",ar:"اللوحة اليسرى"},"Sağ panel":{en:"Right panel",de:"Rechter Bereich",ar:"اللوحة اليمنى"},"Üst panel":{en:"Top panel",de:"Oberer Bereich",ar:"اللوحة العلوية"},"Panel görünürlüğü":{en:"Panel visibility",de:"Bereiche einblenden",ar:"إظهار اللوحات"}});
 const originals=new WeakMap<Node,string>(),lastRendered=new WeakMap<Node,string>(),attributeOriginals=new WeakMap<Element,Map<string,{original:string;rendered:string}>>(),attributes=["placeholder","title","aria-label"] as const,longKeys=Object.keys(d).filter(k=>k.length>5).sort((a,b)=>b.length-a.length);
 const reverseLongKeys=(Object.entries(d).flatMap(([tr,row])=>(["en","de","ar"] as const).map(lang=>({translated:row[lang],tr}))).filter(x=>x.translated.length>5).sort((a,b)=>b.translated.length-a.translated.length));
 export function canonicalizeText(raw:string){const key=raw.trim();if(d[key])return raw;for(const[tr,row]of Object.entries(d))for(const lang of ["en","de","ar"] as const)if(row[lang]===key)return raw.replace(key,tr);let next=raw;for(const item of reverseLongKeys)if(next.includes(item.translated))next=next.replaceAll(item.translated,item.tr);return next.replace(/(?:Shelf|Boden|الرف) (\d+)/g,"Raf $1").replace(/(?:Sheet|Platte|اللوح) (\d+)/g,"Plaka $1")}
