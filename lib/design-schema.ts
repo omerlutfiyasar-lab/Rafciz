@@ -167,6 +167,9 @@ export const templateSchema = z.object({
   sections: z.number().int().min(1).max(20),
   door: z.enum(["hinged", "sliding", "glass", "open"]),
   tone: color,
+  baseType: z.enum(["none", "plinth", "legs"]).optional(),
+  baseHeight: z.number().finite().min(0).max(100).optional(),
+  legCount: z.number().int().min(4).max(12).optional(),
 });
 export const designKinds = ["cabinet", "room", "rack", "template"] as const;
 export type DesignKind = (typeof designKinds)[number];

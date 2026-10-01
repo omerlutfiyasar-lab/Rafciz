@@ -30,7 +30,8 @@ const library:Record<ModuleType,Omit<RoomModule,"id">>={
 const tones=[["Beyaz","#eeeae1"],["Kaşmir","#b8aa99"],["Meşe","#bd8c57"],["Ceviz","#8a4d27"],["Antrasit","#42454a"],["Kül yeşili","#7b8376"]];
 const presets=[{name:"Kitapçı duvarı",wallW:500,wallH:270,types:["shelf","shelf","shelf","shelf","shelf"]},{name:"Mutfak düz hat",wallW:420,wallH:260,types:["tall","base","base","base","wall","wall"]},{name:"Gardırop duvarı",wallW:360,wallH:260,types:["wardrobe","wardrobe","wardrobe"]},{name:"Mağaza + banko",wallW:520,wallH:280,types:["shelf","shelf","counter","shelf"]}] as const;
 const fresh=()=>[{...library.tall,id:1},{...library.base,id:2},{...library.base,id:3},{...library.wall,id:4,offset:60}];
-export default function RoomDesigner(){
+export default function RoomDesigner({initialDesign,onBack}:{initialDesign?:RoomDesign;onBack?:()=>void}={}){
+ const initialProject=useRef(initialDesign);
  const[hideLeftPanel,setHideLeftPanel]=useState(true),[hideRightPanel,setHideRightPanel]=useState(true),[hideTopPanel,setHideTopPanel]=useState(true);
  const[production,setProduction]=useState<ProductionSettings|undefined>();
  const[measureAccess,setMeasureAccess]=useState<MeasureAccess|null>(null),[accessMessage,setAccessMessage]=useState("");
@@ -41,7 +42,7 @@ export default function RoomDesigner(){
  const change=(fn:(xs:RoomModule[])=>RoomModule[])=>commit(fn(mods));
  const persistProject=useCallback(()=>{try{localStorage.setItem("olurmobilya-room-project",JSON.stringify({production,wallW,wallH,leftWallW,rightWallW,mods,leftWall,rightWall,photoPerspective,updatedAt:new Date().toISOString()}));setSaved(true)}catch{setSaved(false);setPlacementNote("Proje bu cihazda kaydedilemedi. Tarayıcı depolama alanını kontrol edin.")}},[production,wallW,wallH,leftWallW,rightWallW,mods,leftWall,rightWall,photoPerspective]);
 // eslint-disable-next-line react-hooks/set-state-in-effect -- Hydrate browser-only storage or initial remote loading state after mount.
- useEffect(()=>{if(new URLSearchParams(location.search).has("design")){hydrated.current=true;return}try{const x=JSON.parse(localStorage.getItem("olurmobilya-room-project")||"null");if(Array.isArray(x?.mods)){const normalized=x.mods.map((m:RoomModule,i:number)=>({...m,id:m.id??Date.now()+i,type:m.type,drawers:m.drawers??0,drawerZone:m.drawerZone??"bottom",offset:m.offset??0,wall:m.wall??"back"}));setProduction(productionSchema.safeParse(x.production).success?x.production:undefined);setWallW(x.wallW);setWallH(x.wallH);setLeftWallW(x.leftWallW??300);setRightWallW(x.rightWallW??300);setMods(normalized);setSelected(normalized[0]?.id??0);setLeftWall(x.leftWall??true);setRightWall(x.rightWall??true);if(isValidPhotoQuad(x.photoPerspective))setPhotoPerspective(x.photoPerspective)}}catch{}hydrated.current=true},[]);
+ useEffect(()=>{const initial=initialProject.current;if(initial){setProduction(initial.production);setWallW(initial.wallW);setWallH(initial.wallH);setLeftWallW(initial.leftWallW);setRightWallW(initial.rightWallW);setMods(initial.mods);setSelected(initial.mods[0]?.id??0);setLeftWall(initial.leftWall);setRightWall(initial.rightWall);setActiveWall("back");setView("front");hydrated.current=true;return}if(new URLSearchParams(location.search).has("design")){hydrated.current=true;return}try{const x=JSON.parse(localStorage.getItem("olurmobilya-room-project")||"null");if(Array.isArray(x?.mods)){const normalized=x.mods.map((m:RoomModule,i:number)=>({...m,id:m.id??Date.now()+i,type:m.type,drawers:m.drawers??0,drawerZone:m.drawerZone??"bottom",offset:m.offset??0,wall:m.wall??"back"}));setProduction(productionSchema.safeParse(x.production).success?x.production:undefined);setWallW(x.wallW);setWallH(x.wallH);setLeftWallW(x.leftWallW??300);setRightWallW(x.rightWallW??300);setMods(normalized);setSelected(normalized[0]?.id??0);setLeftWall(x.leftWall??true);setRightWall(x.rightWall??true);if(isValidPhotoQuad(x.photoPerspective))setPhotoPerspective(x.photoPerspective)}}catch{}hydrated.current=true},[]);
  useEffect(()=>{fetch("/api/measurement-access").then(r=>r.json()).then(setMeasureAccess).catch(()=>{setMeasureAccess({signedIn:false,allowed:false});setAccessMessage("Üyelik kontrolü yapılamadı. Bağlantını kontrol edip sayfayı yenile.")})},[]);
  useEffect(()=>{if(!hydrated.current)return;setSaved(false);const timer=setTimeout(persistProject,450);return()=>clearTimeout(timer)},[persistProject]);
  const add=(type:ModuleType,options:Partial<RoomModule>={})=>{const id=Math.max(idCounter.current,...mods.map(m=>m.id))+1;idCounter.current=id;const candidate={...library[type],...options,id,wall:activeWall};const item=fitRoomModule(mods,candidate,wallW,wallH,leftWallW,rightWallW);if(!item){setPlacementNote("Bu modül için çakışmasız alan yok. Duvarı büyüt veya bir modülü kaldır.");return}change(xs=>[...xs,item]);setSelected(id);setMobilePanel(null);setPlacementNote(`${item.name} eklendi. Önce duvarında gör, sonra alttaki Düzenle düğmesine bas.`)};
@@ -65,8 +66,8 @@ export default function RoomDesigner(){
   <div className="studio-access" role="status"><strong>Furnecto tasarım alanı</strong><span>Müşteri olarak mobilya ve renk taslağı oluşturabilir, fotoğrafında görebilirsin. Kesin ölçü düzenleme ve render indirme aktif Usta Pro erişimiyle açılır.</span>{!canMeasure&&<Link href="/uyelik">Usta Pro erişimini incele</Link>}{accessMessage&&<em>{accessMessage}</em>}</div>
   <div className="studio-caution">Renkler ekrana ve gerçek malzemeye göre değişir. Üretimden önce ölçüleri ve malzemeyi yerinde usta ile doğrulayın. Furnecto tasarım ve eşleşmeyi kolaylaştırır; bağımsız ustanın uygulama ve malzeme seçiminden, kanunun izin verdiği ölçüde, sorumlu değildir. <Link href="/yasal#kullanim">Koşullar</Link></div>
   <header>
-	<Link href="/">
-	<ArrowLeft/>Ana sayfa</Link>
+	{onBack?<button type="button" className="studio-back" onClick={onBack}><ArrowLeft/>Modeller</button>:<Link href="/">
+	<ArrowLeft/>Ana sayfa</Link>}
 <div>
 <b className="studio-brand">Furnecto</b>
 <small className="studio-save-status">{saved?<>
@@ -157,6 +158,10 @@ export default function RoomDesigner(){
 <Plus/>
 </button>)}
 {([{name:"3 çekmeceli alt dolap",w:60,h:85,d:58,drawers:3,doors:0,shelves:0,drawerZone:"bottom"}, {name:"4 çekmeceli şifonyer",w:80,h:100,d:45,drawers:4,doors:0,shelves:0,drawerZone:"bottom"}, {name:"Üst çekmece + alt kapak",w:80,h:85,d:58,drawers:1,doors:2,shelves:1,drawerZone:"top"}, {name:"Alt çekmece + üst kapak",w:80,h:120,d:45,drawers:2,doors:2,shelves:2,drawerZone:"bottom"}] as const).map(item=><button key={item.name} onClick={()=>add("base",{...item,drawerFront:"external"})}><Layers3/><span><b>{item.name}</b><small>{item.w} × {item.h} × {item.d} cm · Dış çekmece</small></span><Plus/></button>)}
+</div>
+<div className="module-buttons">
+<button onClick={()=>add("base",{name:"TV Ünitesi",w:180,h:65,d:40,doors:3,shelves:1})}><Box/><span><b>TV Ünitesi</b><small>180 × 65 × 40 cm</small></span><Plus/></button>
+<button onClick={()=>add("wall",{name:"Üst raf",w:120,h:40,d:30,doors:0,shelves:1})}><BookOpen/><span><b>Üst raf</b><small>120 × 40 × 30 cm</small></span><Plus/></button>
 </div>
 <div className={`wall-usage ${used>activeWallW?"over":""}`}>
 <span>Kullanılan alt duvar</span>

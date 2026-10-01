@@ -188,3 +188,6 @@ body:has(.easy-room){overflow:auto}
  .easy-room>header .studio-panel-toggles button{padding:4px 8px}
  .easy-room.mobile-wall-open .sidebar-objects{display:none}
 }
+
+.easy-room>header .studio-back{display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 8px;border:1px solid #596770;border-radius:7px;background:#151b1f;color:#fff;font-size:14px;white-space:nowrap;flex-shrink:0}
+.easy-room>header .studio-back svg{width:18px;height:18px}
