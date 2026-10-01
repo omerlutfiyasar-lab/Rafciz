@@ -417,3 +417,8 @@ body:has(.cabinet-workspace){overflow:auto}
  .cabinet-workspace .cab-title-actions{flex-wrap:wrap}
  .cab.cabinet-workspace.mobile-fit .cab-model{min-height:0}
 }
+
+body:has(.cabinet-workspace) .quick-links,body:has(.cabinet-workspace) .legal-footer{display:none!important}
+.cab.cabinet-workspace .mobile-fit-toggle{display:flex;font-size:14px}
+.cab.cabinet-workspace .three-cabinet{min-width:0;min-height:0;overflow:hidden}
+.cab.cabinet-workspace .cab-model{overflow:hidden}

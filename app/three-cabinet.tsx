@@ -49,7 +49,7 @@ type Props = {
   tone: string;
   glassTone: string;
 };
-export type CabinetRenderHandle = {capture:()=>Promise<Blob>};
+export type CabinetRenderHandle = {capture:()=>Promise<Blob>;fit:()=>void};
 const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet({
   t = 1.8,
   backThickness = 0.4,
@@ -85,7 +85,8 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
 }: Props, captureRef) {
   const ref = useRef<HTMLDivElement>(null);
   const active = useRef<{renderer:THREE.WebGLRenderer,scene:THREE.Scene,camera:THREE.PerspectiveCamera}|null>(null);
-  useImperativeHandle(captureRef,()=>({capture:()=>{
+  const fitView = useRef<()=>void>(()=>{});
+  useImperativeHandle(captureRef,()=>({fit:()=>fitView.current(),capture:()=>{
     const current=active.current;
     if(!current)throw Error("Bu cihazda 3D görsel üretilemiyor. WebGL destekli bir tarayıcı deneyin.");
     return renderThreePng(current.renderer,current.scene,current.camera,1600,1600);
@@ -444,6 +445,31 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     s.add(floor);
+    const fit = () => {
+      const width = Math.max(1, el.clientWidth), height = Math.max(1, el.clientHeight);
+      r.setSize(width, height, false);
+      c.aspect = width / height;
+      // Bound all rotations around the cabinet's vertical axis, including open doors.
+      g.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(g), center = new THREE.Vector3(0, totalH / 2, 0);
+      const extent = new THREE.Vector3(
+        Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x)),
+        Math.max(Math.abs(bounds.min.y-center.y), Math.abs(bounds.max.y-center.y)),
+        Math.max(Math.abs(bounds.min.z), Math.abs(bounds.max.z)),
+      );
+      const halfVertical = THREE.MathUtils.degToRad(c.fov / 2);
+      const halfHorizontal = Math.atan(Math.tan(halfVertical) * c.aspect);
+      const distance = extent.length() * 1.12 / Math.sin(Math.min(halfVertical, halfHorizontal));
+      c.position.copy(center).add(new THREE.Vector3(.55, .18, 1).normalize().multiplyScalar(distance));
+      c.lookAt(center);
+      c.near = .1;
+      c.far = Math.max(100, distance + extent.length() * 3);
+      c.updateProjectionMatrix();
+    };
+    fitView.current = fit;
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    fit();
     let id = 0;
     const loop = () => {
       r.render(s, c);
@@ -452,6 +478,8 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
     loop();
     return () => {
       if(active.current?.renderer===r)active.current=null;
+      observer.disconnect();
+      fitView.current = ()=>{};
       cancelAnimationFrame(id);
       r.domElement.removeEventListener("pointerdown", down);
       r.domElement.removeEventListener("pointermove", move);

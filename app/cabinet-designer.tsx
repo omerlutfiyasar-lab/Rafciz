@@ -936,7 +936,7 @@ export default function CabinetDesigner({ onBack }: { onBack: () => void }) {
               <button
                 type="button"
                 className="mobile-fit-toggle"
-                onClick={() => setMobileFit((value) => !value)}
+                onClick={() => {setMobileFit((value) => !value);requestAnimationFrame(()=>renderRef.current?.fit())}}
                 aria-pressed={mobileFit}
               >
                 {mobileFit ? <Minimize2 /> : <Maximize2 />}
