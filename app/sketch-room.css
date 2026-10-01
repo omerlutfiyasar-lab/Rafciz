@@ -160,3 +160,31 @@ body:has(.easy-room){overflow:auto}
  .easy-room .easy-layout{min-height:280px}
  .easy-room .room-library,.easy-room .module-editor{touch-action:pan-y;overflow-y:auto}
 }
+
+/* The furniture scene owns the viewport; controls open only when needed. */
+.easy-room>header{display:flex;height:auto;min-height:48px;padding:6px 10px;gap:10px;flex-wrap:nowrap;overflow-x:auto}
+.easy-room>header>a{flex-shrink:0}
+.easy-room>header .studio-brand{font-size:16px;white-space:nowrap}
+.easy-room>header .studio-save-status{display:none}
+.easy-room>header .studio-actions{margin-left:auto;gap:6px;flex-shrink:0}
+.easy-room>header .studio-panel-toggles{min-height:0;padding:0;border:0;background:transparent;gap:4px}
+.easy-room>header .studio-panel-toggles button{padding:4px 9px;font-size:14px;min-height:36px}
+.easy-room>header .studio-actions>button{min-height:36px;padding:4px 8px}
+.easy-room .room-stage .stage-quick,.easy-room .room-stage .scene-help{display:none}
+.sidebar-objects{display:grid;gap:6px;margin-top:16px;border-top:1px solid #465155;padding-top:14px}
+.sidebar-objects>b{font-size:14px;color:#fff}
+.sidebar-objects button{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px;background:#151b1f;border:1px solid #465155;border-radius:8px;color:#fff;text-align:left;font-size:14px}
+.sidebar-objects button.on{border-color:#f47a20;background:#432b1e}
+.sidebar-objects button small{margin-left:auto;font-size:12px}
+.sidebar-summary{display:grid;gap:8px;margin-top:14px;font-size:14px}
+.sidebar-summary>span{display:flex;justify-content:space-between;gap:8px;color:#c4cfcc}
+.sidebar-summary small{font-size:14px}
+.sidebar-summary .bad{color:#ff8b8b}
+.easy-room.presentation-mode>header .studio-panel-toggles{display:none}
+@media(max-width:900px){
+ .easy-room>header{min-height:44px;padding:4px 6px;gap:6px}
+ .easy-room>header .studio-brand{display:none}
+ .easy-room>header .studio-actions{gap:4px}
+ .easy-room>header .studio-panel-toggles button{padding:4px 8px}
+ .easy-room.mobile-wall-open .sidebar-objects{display:none}
+}
