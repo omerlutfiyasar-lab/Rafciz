@@ -1,0 +1,24 @@
+.offer-breakdown{border:1px solid #d7e4da;border-radius:10px;padding:12px}
+.offer-breakdown summary{cursor:pointer;font-weight:800}
+.offer-breakdown p,.offer-references p{font-size:14px;line-height:1.5;color:#53675e}
+.offer-line-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.offer-line-grid label{min-width:0;font-size:14px}
+.offer-line-grid input{width:100%;height:42px;border:1px solid #cbd5d0;border-radius:8px;font-size:16px}
+.offer-line-total{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.offer-line-total button{border:0;background:#174b35;color:#fff;border-radius:8px;padding:9px}
+.offer-line-total button:disabled{opacity:.45}
+.offer-breakdown [role=alert]{color:#ad3922;font-weight:700}
+.offer-references{display:grid;gap:5px;margin-top:12px;border-top:1px solid #d7e4da;padding-top:12px}
+.offer-references a{font-size:14px;color:#174b35;text-decoration:underline}
+.offer-itemized{margin:4px 0;border:1px solid #dce5df;border-radius:8px;padding:8px 10px}
+.offer-itemized div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.offer-itemized dt{color:#53675e}
+.offer-itemized dd{margin:0;font-weight:700}
+@media(max-width:480px){.offer-line-grid{grid-template-columns:1fr}}
+.pricing-reference-list{margin:18px 0;padding:18px;background:#f3f8f4;border:1px solid #d7e4da;border-radius:14px}
+.pricing-reference-list h2{margin:0;font-size:20px}
+.pricing-reference-list p{color:#52665d;font-size:14px;line-height:1.5}
+.pricing-reference-list>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #d7e4da}
+.pricing-reference-list a{flex:1 1 230px;color:#174b35;text-decoration:underline}
+.pricing-reference-list b{white-space:nowrap}
+.pricing-reference-list button{border:0;border-radius:8px;background:#174b35;color:#fff;padding:9px 12px}

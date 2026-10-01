@@ -1,0 +1,1 @@
+ALTER TABLE `job_offers` ADD `price_lines` text DEFAULT '{}' NOT NULL;

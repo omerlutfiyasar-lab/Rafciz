@@ -38,6 +38,12 @@ const mm = (cm: number) => Math.round(cm * 10);
  * dimensions independently.
  */
 export function compileRackManufacturing(input: RackManufacturingInput): RackManufacturing {
+  const validDimensions = [input.w, input.h, input.d, input.t].every(value => Number.isFinite(value) && value > 0);
+  const validPlinth = !input.plinth || (Number.isFinite(input.plinthH) && input.plinthH > 0);
+  const validShelves = input.shelves.every(shelf => Number.isFinite(shelf.gap) && shelf.gap > 0 && Number.isFinite(shelf.angle));
+  if (!validDimensions || !validPlinth || !validShelves) {
+    return { bays: input.kind === "double" ? 2 : 1, bayWidth: 0, remainingHeight: 0, parts: [], errors: ["Gövde, baza ve raf ölçüleri geçerli pozitif sayılar; raf açısı geçerli bir sayı olmalıdır."] };
+  }
   const width = mm(input.w);
   const height = mm(input.h);
   const depth = mm(input.d);
@@ -83,7 +89,7 @@ export function compileRackManufacturing(input: RackManufacturingInput): RackMan
   }
 
   for (const part of parts) {
-    if (part.width <= 0 || part.height <= 0) errors.push(`${part.name} için geçersiz kesim ölçüsü oluştu.`);
+    if (![part.width, part.height, part.thickness].every(value => Number.isFinite(value) && value > 0)) errors.push(`${part.name} için geçersiz kesim ölçüsü oluştu.`);
   }
 
   return { bays, bayWidth, remainingHeight, parts, errors };

@@ -24,4 +24,10 @@ test("compiles a double rack into traceable manufacturing pieces", async (t) => 
   assert.equal(result.parts.find((part) => part.id === "front-plinth")?.height, 80);
   assert.equal(result.parts.filter((part) => part.id.startsWith("back-")).length, 3);
   assert.deepEqual(result.errors, []);
+  const base = { kind: "single", w: 80, h: 200, d: 30, t: 1.8, back: true, plinth: true, plinthH: 8, shelves: [{ gap: 30, angle: 0 }] };
+  for (const invalid of [{ w: NaN }, { h: Infinity }, { d: -1 }, { t: 0 }, { plinthH: NaN }, { shelves: [{ gap: -2, angle: 0 }] }, { shelves: [{ gap: 30, angle: Infinity }] }]) {
+    const rejected = compileRackManufacturing({ ...base, ...invalid });
+    assert.ok(rejected.errors.length, "invalid dimensions must block production");
+    assert.deepEqual(rejected.parts, [], "invalid dimensions must not yield cut parts");
+  }
 });

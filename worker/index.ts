@@ -1,3 +1,4 @@
+import type {D1Database,R2Bucket} from "../worker-configuration";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
@@ -5,7 +6,7 @@ import { rejectCrossOriginMutation, secureResponse } from "../lib/http-security"
 import { enforceRequestLimit, limitedResponse, requestActor } from "../lib/request-limit";
 
 interface Env {
-  ASSETS: Fetcher;
+  ASSETS: {fetch(request:Request):Promise<Response>};
   DB: D1Database;
   MEDIA: R2Bucket;
   IMAGES: {

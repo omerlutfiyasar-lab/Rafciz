@@ -120,6 +120,48 @@
       "when": 1789462957617,
       "tag": "0016_awesome_ben_urich",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1789507637978,
+      "tag": "0017_bored_the_liberteens",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1789528554741,
+      "tag": "0018_fancy_human_torch",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1789835928676,
+      "tag": "0019_material_price_observations",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1789835988560,
+      "tag": "0020_goofy_nick_fury",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1789929012285,
+      "tag": "0021_natural_kang",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1790500533944,
+      "tag": "0022_cultured_jean_grey",
+      "breakpoints": true
     }
   ]
 }

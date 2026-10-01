@@ -1,8 +1,8 @@
-"use client";import {useEffect,useRef,useState} from "react";import {Globe2} from "lucide-react";
+"use client";import {useSyncExternalStore} from "react";import {Globe2} from "lucide-react";
 type Lang="tr"|"en"|"de"|"ar";type Row={en:string;de:string;ar:string};
 const d:Record<string,Row>={
-"Ana sayfa":{en:"Home",de:"Startseite",ar:"الرئيسية"},"Mağaza":{en:"Store",de:"Shop",ar:"المتجر"},"Duvarında Gör":{en:"View on Your Wall",de:"An deiner Wand",ar:"شاهد على جدارك"},"Kendin Tasarla":{en:"Design It Yourself",de:"Selbst gestalten",ar:"صمم بنفسك"},"Olur Paneli":{en:"Olur Panel",de:"Olur Bereich",ar:"لوحة أولور"},"Usta Paneli":{en:"Professional Panel",de:"Handwerkerbereich",ar:"لوحة الحرفي"},"Üyelik":{en:"Membership",de:"Mitgliedschaft",ar:"العضوية"},
-"Olur Mobilya Duvar Stüdyosu":{en:"Olur Furniture Wall Studio",de:"Olur Möbel Wandstudio",ar:"استوديو أولور للأثاث"},"Otomatik kaydedildi":{en:"Saved automatically",de:"Automatisch gespeichert",ar:"تم الحفظ تلقائياً"},"Kapakları aç":{en:"Open doors",de:"Türen öffnen",ar:"فتح الأبواب"},"Kapakları kapat":{en:"Close doors",de:"Türen schließen",ar:"إغلاق الأبواب"},"Hazır yerleşim:":{en:"Ready layouts:",de:"Fertige Layouts:",ar:"تخطيطات جاهزة:"},"Kitapçı duvarı":{en:"Bookstore wall",de:"Buchladenwand",ar:"جدار مكتبة"},"Mutfak düz hat":{en:"Straight kitchen",de:"Einzeilige Küche",ar:"مطبخ خطي"},"Gardırop duvarı":{en:"Wardrobe wall",de:"Kleiderschrankwand",ar:"جدار خزائن"},"Boş duvar":{en:"Empty wall",de:"Leere Wand",ar:"جدار فارغ"},
+"Ana sayfa":{en:"Home",de:"Startseite",ar:"الرئيسية"},"Mağaza":{en:"Store",de:"Shop",ar:"المتجر"},"Duvarında Gör":{en:"View on Your Wall",de:"An deiner Wand",ar:"شاهد على جدارك"},"Kendin Tasarla":{en:"Design It Yourself",de:"Selbst gestalten",ar:"صمم بنفسك"},"Furnecto Yönetim":{en:"Furnecto Admin",de:"Furnecto-Verwaltung",ar:"إدارة فورنيكتو"},"Usta Paneli":{en:"Professional Panel",de:"Handwerkerbereich",ar:"لوحة الحرفي"},"Üyelik":{en:"Membership",de:"Mitgliedschaft",ar:"العضوية"},
+"Furnecto Duvar Stüdyosu":{en:"Furnecto Wall Studio",de:"Furnecto Wandstudio",ar:"استوديو فورنيكتو للجدران"},"Otomatik kaydedildi":{en:"Saved automatically",de:"Automatisch gespeichert",ar:"تم الحفظ تلقائياً"},"Kapakları aç":{en:"Open doors",de:"Türen öffnen",ar:"فتح الأبواب"},"Kapakları kapat":{en:"Close doors",de:"Türen schließen",ar:"إغلاق الأبواب"},"Hazır yerleşim:":{en:"Ready layouts:",de:"Fertige Layouts:",ar:"تخطيطات جاهزة:"},"Kitapçı duvarı":{en:"Bookstore wall",de:"Buchladenwand",ar:"جدار مكتبة"},"Mutfak düz hat":{en:"Straight kitchen",de:"Einzeilige Küche",ar:"مطبخ خطي"},"Gardırop duvarı":{en:"Wardrobe wall",de:"Kleiderschrankwand",ar:"جدار خزائن"},"Boş duvar":{en:"Empty wall",de:"Leere Wand",ar:"جدار فارغ"},
 "Duvarını hazırla":{en:"Prepare your wall",de:"Wand vorbereiten",ar:"جهّز جدارك"},"Ölçüyü gir veya fotoğraf yükle":{en:"Enter dimensions or upload a photo",de:"Maße eingeben oder Foto hochladen",ar:"أدخل القياسات أو ارفع صورة"},"Duvar eni":{en:"Wall width",de:"Wandbreite",ar:"عرض الجدار"},"Duvar boyu":{en:"Wall height",de:"Wandhöhe",ar:"ارتفاع الجدار"},"Duvar fotoğrafını yükle":{en:"Upload wall photo",de:"Wandfoto hochladen",ar:"ارفع صورة الجدار"},"Fotoğrafı değiştir":{en:"Change photo",de:"Foto ändern",ar:"تغيير الصورة"},"Fotoğrafı kaldır":{en:"Remove photo",de:"Foto entfernen",ar:"حذف الصورة"},"Fotoğraf yükle":{en:"Upload photo",de:"Foto hochladen",ar:"رفع صورة"},"Mobilya ekle":{en:"Add furniture",de:"Möbel hinzufügen",ar:"أضف أثاثاً"},"Alt dolap":{en:"Base cabinet",de:"Unterschrank",ar:"خزانة سفلية"},"Üst dolap":{en:"Wall cabinet",de:"Hängeschrank",ar:"خزانة علوية"},"Boy dolap":{en:"Tall cabinet",de:"Hochschrank",ar:"خزانة طويلة"},"Açık raf":{en:"Open shelf",de:"Offenes Regal",ar:"رف مفتوح"},"Gardırop":{en:"Wardrobe",de:"Kleiderschrank",ar:"خزانة ملابس"},"Kitaplık":{en:"Bookcase",de:"Bücherregal",ar:"مكتبة"},"Dolap":{en:"Cabinet",de:"Schrank",ar:"خزانة"},
 "Seçili parçayı ayarla":{en:"Adjust selected item",de:"Ausgewähltes Teil anpassen",ar:"ضبط القطعة المحددة"},"Seçili modül":{en:"Selected module",de:"Ausgewähltes Modul",ar:"الوحدة المحددة"},"Modül adı":{en:"Module name",de:"Modulname",ar:"اسم الوحدة"},"En":{en:"Width",de:"Breite",ar:"العرض"},"Boy":{en:"Height",de:"Höhe",ar:"الارتفاع"},"Derinlik":{en:"Depth",de:"Tiefe",ar:"العمق"},"Kapak":{en:"Door",de:"Tür",ar:"باب"},"Raf":{en:"Shelf",de:"Boden",ar:"رف"},"Renk ve yüzey":{en:"Color and finish",de:"Farbe und Oberfläche",ar:"اللون والتشطيب"},"Yerleşim":{en:"Placement",de:"Platzierung",ar:"الموضع"},"Aynısını yanına ekle":{en:"Duplicate beside it",de:"Daneben duplizieren",ar:"نسخ بجانبه"},"Modülü kaldır":{en:"Remove module",de:"Modul entfernen",ar:"حذف الوحدة"},"Proje raporu":{en:"Project report",de:"Projektbericht",ar:"تقرير المشروع"},"Fiyat teklifi al":{en:"Request a quote",de:"Angebot anfordern",ar:"طلب عرض سعر"},
 "Kamera ayarı":{en:"Camera settings",de:"Kameraeinstellungen",ar:"إعدادات الكاميرا"},"Fotoğrafa uydur":{en:"Fit to photo",de:"An Foto anpassen",ar:"مطابقة الصورة"},"Sağ / sol":{en:"Left / right",de:"Links / rechts",ar:"يمين / يسار"},"Yukarı / aşağı":{en:"Up / down",de:"Hoch / runter",ar:"أعلى / أسفل"},"Eğim":{en:"Tilt",de:"Neigung",ar:"الميل"},"Perspektif":{en:"Perspective",de:"Perspektive",ar:"المنظور"},"Yükseklik":{en:"Height",de:"Höhe",ar:"الارتفاع"},"Yakınlık":{en:"Zoom",de:"Zoom",ar:"التقريب"},"Işık":{en:"Light",de:"Licht",ar:"الإضاءة"},
@@ -26,7 +26,521 @@ Object.assign(d,{
 "Çizime dön":{en:"Back to design",de:"Zurück zum Entwurf",ar:"العودة إلى التصميم"},"Çizimden otomatik oluşturuldu":{en:"Generated automatically from the design",de:"Automatisch aus dem Entwurf erstellt",ar:"أُنشئ تلقائياً من التصميم"},"Rapor ayarları":{en:"Report settings",de:"Berichtseinstellungen",ar:"إعدادات التقرير"},"Proje adı":{en:"Project name",de:"Projektname",ar:"اسم المشروع"},"Müşteri":{en:"Customer",de:"Kunde",ar:"العميل"},"Malzeme":{en:"Material",de:"Material",ar:"الخامة"},"Plaka":{en:"Sheet",de:"Platte",ar:"اللوح"},"Projeyi düzenle":{en:"Edit project",de:"Projekt bearbeiten",ar:"تعديل المشروع"},"Proje ve modül özeti":{en:"Project and module summary",de:"Projekt- und Modulübersicht",ar:"ملخص المشروع والوحدات"},"Ölçülü ön görünüş":{en:"Dimensioned front view",de:"Bemaßte Vorderansicht",ar:"واجهة أمامية بالأبعاد"},"Parça kesim listesi":{en:"Part cut list",de:"Teile-Zuschnittliste",ar:"قائمة قص القطع"},"Plaka, fire ve hırdavat":{en:"Sheets, waste and hardware",de:"Platten, Verschnitt und Beschläge",ar:"الألواح والهدر والإكسسوارات"},"Gerekli plaka":{en:"Required sheets",de:"Benötigte Platten",ar:"الألواح المطلوبة"},"Frenli menteşe":{en:"Soft-close hinge",de:"Dämpfungsscharnier",ar:"مفصلة هادئة"},
 "Mağazaya dön":{en:"Back to store",de:"Zurück zum Shop",ar:"العودة إلى المتجر"},"Satış ve fiyat yönetimi":{en:"Sales and pricing management",de:"Verkaufs- und Preisverwaltung",ar:"إدارة المبيعات والأسعار"},"Çıkış":{en:"Sign out",de:"Abmelden",ar:"تسجيل الخروج"},"Yeni talep":{en:"New requests",de:"Neue Anfragen",ar:"طلبات جديدة"},"Satışa dönen":{en:"Converted sales",de:"Gewonnene Verkäufe",ar:"مبيعات مكتملة"},"Satış toplamı":{en:"Sales total",de:"Umsatz gesamt",ar:"إجمالي المبيعات"},"FİYAT MERKEZİ":{en:"PRICING CENTER",de:"PREISZENTRALE",ar:"مركز التسعير"},"Tüm hesapların tek kaynağı":{en:"One source for every calculation",de:"Eine Quelle für alle Berechnungen",ar:"مصدر واحد لكل الحسابات"},"Fiyatları kaydet":{en:"Save prices",de:"Preise speichern",ar:"حفظ الأسعار"},"Hesap sırası":{en:"Calculation order",de:"Berechnungsreihenfolge",ar:"ترتيب الحساب"},"Henüz müşteri talebi yok":{en:"No customer requests yet",de:"Noch keine Kundenanfragen",ar:"لا توجد طلبات عملاء بعد"}
 });
-const originals=new WeakMap<Node,string>(),lastRendered=new WeakMap<Node,string>(),attributes=["placeholder","title","aria-label"] as const,longKeys=Object.keys(d).filter(k=>k.length>5).sort((a,b)=>b.length-a.length);
-function translate(raw:string,lang:Lang){if(lang==="tr")return raw;const key=raw.trim(),row=d[key];if(row)return raw.replace(key,row[lang]);let next=raw;for(const k of longKeys)if(next.includes(k))next=next.replaceAll(k,d[k][lang]);return next.replace(/Raf (\d+)/g,lang==="en"?"Shelf $1":lang==="de"?"Boden $1":"الرف $1").replace(/Plaka (\d+)/g,lang==="en"?"Sheet $1":lang==="de"?"Platte $1":"اللوح $1")}
-function apply(lang:Lang){const root=document.body,w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n:Node|null;while(n=w.nextNode()){const el=n.parentElement,current=n.textContent||"";if(!el||el.closest("[data-no-translate],script,style,textarea,code,.message-list")||/^\s*[\d.,%+×/:-]+\s*$/.test(current))continue;if(!originals.has(n)||current!==lastRendered.get(n))originals.set(n,current);const raw=originals.get(n)||"",next=translate(raw,lang);if(n.textContent!==next)n.textContent=next;lastRendered.set(n,next)}root.querySelectorAll<HTMLElement>("input,textarea,button,a").forEach(el=>attributes.forEach(a=>{const now=el.getAttribute(a);if(!now)return;const k=`data-i18n-${a}`;if(!el.hasAttribute(k))el.setAttribute(k,now);const raw=el.getAttribute(k)||now,next=translate(raw,lang);if(now!==next)el.setAttribute(a,next)}))}
-export default function LanguageSwitcher(){const[lang,setLang]=useState<Lang>("tr"),ref=useRef<HTMLSelectElement>(null);useEffect(()=>{setLang((localStorage.getItem("olur-language")||"tr") as Lang)},[]);useEffect(()=>{const el=ref.current;if(!el)return;const change=()=>setLang(el.value as Lang);el.addEventListener("change",change);el.addEventListener("input",change);return()=>{el.removeEventListener("change",change);el.removeEventListener("input",change)}},[]);useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";apply(lang);const o=new MutationObserver(()=>apply(lang));o.observe(document.body,{childList:true,subtree:true});localStorage.setItem("olur-language",lang);return()=>o.disconnect()},[lang]);return <label className="language-picker" data-no-translate><Globe2/><select ref={ref} value={lang} onChange={e=>setLang(e.target.value as Lang)} onInput={e=>setLang(e.currentTarget.value as Lang)} aria-label="Language"><option value="tr">TR</option><option value="en">EN</option><option value="de">DE</option><option value="ar">AR</option></select></label>}
+Object.assign(d,{"Modül ekle":{en:"Add module",de:"Modul hinzufügen",ar:"إضافة وحدة"},"Modülü düzenle":{en:"Edit module",de:"Modul bearbeiten",ar:"تعديل الوحدة"},"Düzenle":{en:"Edit",de:"Bearbeiten",ar:"تعديل"},"Fotoğraf / ölçü":{en:"Photo / size",de:"Foto / Maße",ar:"صورة / قياس"},"Render al":{en:"Get render",de:"Render speichern",ar:"حفظ الرندر"},"1920p görsel":{en:"1920p image",de:"1920p-Bild",ar:"صورة 1920p"},"1920p sunum görselini indir":{en:"Download 1920p presentation image",de:"1920p-Präsentationsbild laden",ar:"تنزيل صورة عرض 1920p"},"Hazırlanıyor…":{en:"Preparing…",de:"Wird vorbereitet…",ar:"جارٍ التحضير…"},"Paneli kapat":{en:"Close panel",de:"Panel schließen",ar:"إغلاق اللوحة"},"Seçim yok":{en:"No selection",de:"Keine Auswahl",ar:"لا يوجد تحديد"}});
+Object.assign(d,{"Hazır dolaptan başla":{en:"Start with a ready cabinet",de:"Mit einem fertigen Schrank starten",ar:"ابدأ بخزانة جاهزة"},"Modeli seç; ölçü, renk ve iç düzeni istediğin gibi değiştir.":{en:"Choose a model, then freely change its size, colour and interior.",de:"Modell wählen und Maße, Farbe und Innenaufteilung frei ändern.",ar:"اختر النموذج ثم غيّر المقاس واللون والتقسيم الداخلي بحرية."},"2 kapak gardırop":{en:"2-door wardrobe",de:"2-türiger Kleiderschrank",ar:"خزانة ببابين"},"4 kapak gardırop":{en:"4-door wardrobe",de:"4-türiger Kleiderschrank",ar:"خزانة بأربعة أبواب"},"Sürgülü gardırop":{en:"Sliding wardrobe",de:"Schwebetürenschrank",ar:"خزانة منزلقة"},"Camlı teşhir dolabı":{en:"Glass display cabinet",de:"Glasvitrine",ar:"خزانة عرض زجاجية"},"Otomatik · en düşük fire":{en:"Automatic · lowest waste",de:"Automatisch · geringster Verschnitt",ar:"تلقائي · أقل هدر"},"Otomatik seçim:":{en:"Automatic choice:",de:"Automatische Wahl:",ar:"الاختيار التلقائي:"},"Hızlı ölçü değiştirme":{en:"Quick size adjustment",de:"Schnelle Maßänderung",ar:"تعديل سريع للمقاس"},"Ölçü değişince 3D, kesim, maliyet ve plaka planı birlikte yenilenir.":{en:"Changing a size updates the 3D view, cuts, cost and sheet plan together.",de:"Maßänderungen aktualisieren 3D, Zuschnitt, Kosten und Plattenplan gemeinsam.",ar:"عند تغيير المقاس تتحدث الرؤية ثلاثية الأبعاد والقص والتكلفة وخطة الألواح معاً."}});
+Object.assign(d,{"Sürgü kapak malzemesi":{en:"Sliding door material",de:"Schiebetürmaterial",ar:"مادة الباب المنزلق"},"18 mm levha":{en:"18 mm board",de:"18-mm-Platte",ar:"لوح 18 مم"},"Alüminyum çerçeve + cam":{en:"Aluminium frame + glass",de:"Aluminiumrahmen + Glas",ar:"إطار ألمنيوم + زجاج"},"Alüminyum çerçeve ve cam":{en:"Aluminium frame and glass",de:"Aluminiumrahmen und Glas",ar:"إطار ألمنيوم وزجاج"},"Profil görünen eni":{en:"Visible profile width",de:"Sichtbare Profilbreite",ar:"عرض المقطع الظاهر"},"Profil derinliği":{en:"Profile depth",de:"Profiltiefe",ar:"عمق المقطع"},"Bir kenar cam düşümü":{en:"Glass deduction per edge",de:"Glasabzug je Kante",ar:"خصم الزجاج لكل حافة"},"Cam kalınlığı":{en:"Glass thickness",de:"Glasstärke",ar:"سماكة الزجاج"},"Ekrana sığdır":{en:"Fit to screen",de:"An Bildschirm anpassen",ar:"ملاءمة للشاشة"},"Normal görünüm":{en:"Normal view",de:"Normalansicht",ar:"العرض العادي"},"Cam ve alüminyum":{en:"Glass and aluminium",de:"Glas und Aluminium",ar:"الزجاج والألمنيوم"},"Kapak camı / m²":{en:"Door glass / m²",de:"Türglas / m²",ar:"زجاج الباب / م²"},"Alüminyum kapak profili / metre":{en:"Aluminium door profile / metre",de:"Aluminium-Türprofil / Meter",ar:"مقطع باب ألمنيوم / متر"}});
+Object.assign(d,{"Tek açılım beyaz ray · toplam 2,5 cm":{en:"Single-extension white runner · 2.5 cm total",de:"Einfachauszug weiß · 2,5 cm gesamt",ar:"سكة بيضاء أحادية · 2.5 سم إجمالي"},"Samet frenli gizli ray · toplam 1 cm":{en:"Samet soft-close concealed runner · 1 cm total",de:"Samet Soft-Close Unterflur · 1 cm gesamt",ar:"سكة Samet مخفية هادئة · 1 سم إجمالي"},"Toplam ray payı":{en:"Total runner allowance",de:"Gesamtes Führungsspiel",ar:"إجمالي سماحية السكة"},"Çekmece yan yüksekliği":{en:"Drawer side height",de:"Schubladenseitenhöhe",ar:"ارتفاع جانب الدرج"},"Yan / iç kayıt farkı":{en:"Side / inner rail difference",de:"Differenz Seite / Innenstück",ar:"فرق الجانب / القطعة الداخلية"},"Dolap iç açıklığı":{en:"Cabinet clear opening",de:"Schrank-Innenlichte",ar:"فتحة الخزانة الداخلية"},"Çekmece dış kasa eni":{en:"Drawer box outer width",de:"Schubladen-Außenbreite",ar:"العرض الخارجي لصندوق الدرج"},"İç ön / arka kayıt kesimi":{en:"Inner front / back rail cut",de:"Zuschnitt Innenfront / Rückstück",ar:"قص القطعة الداخلية الأمامية / الخلفية"},"Yan / iç kayıt yüksekliği":{en:"Side / inner rail height",de:"Höhe Seite / Innenstück",ar:"ارتفاع الجانب / القطعة الداخلية"},"Dış klapa eni":{en:"External drawer-front width",de:"Breite der äußeren Schubladenfront",ar:"عرض واجهة الدرج الخارجية"},"Kapak hizası · bölümü örter":{en:"Door aligned · covers section",de:"Türbündig · deckt das Fach",ar:"محاذاة الباب · تغطي القسم"},"İç açıklığa göre":{en:"By clear opening",de:"Nach Innenlichte",ar:"حسب الفتحة الداخلية"},"Özel ölçü sor":{en:"Enter custom size",de:"Sondermaß eingeben",ar:"إدخال مقاس خاص"},"Özel klapa eni":{en:"Custom drawer-front width",de:"Sonderbreite der Front",ar:"عرض واجهة مخصص"},"Bir klapa yüksekliği":{en:"Drawer-front height",de:"Höhe einer Front",ar:"ارتفاع واجهة واحدة"}});
+Object.assign(d,{"Kapakla aynı ön düzlemde, 3 mm çevre boşluğuyla.":{en:"Flush with the door face, with a 3 mm perimeter gap.",de:"Bündig mit der Türfront, mit 3 mm umlaufender Fuge.",ar:"على مستوى واجهة الباب مع فراغ محيطي 3 مم."}});
+Object.assign(d,{
+"Tasarım kaydı":{en:"Design storage",de:"Entwurfsspeicher",ar:"حفظ التصميم"},
+"Tasarımı kaydet / aç":{en:"Save / open design",de:"Entwurf speichern / öffnen",ar:"حفظ / فتح التصميم"},
+"Kaydedilmemiş değişiklik":{en:"Unsaved changes",de:"Ungespeicherte Änderungen",ar:"تغييرات غير محفوظة"},
+"Yeni çizim":{en:"New design",de:"Neuer Entwurf",ar:"تصميم جديد"},
+"Tasarım adı":{en:"Design name",de:"Entwurfsname",ar:"اسم التصميم"},
+"Hesabıma kaydet":{en:"Save to my account",de:"Im Konto speichern",ar:"الحفظ في حسابي"},
+"Kopya kaydet":{en:"Save a copy",de:"Kopie speichern",ar:"حفظ نسخة"},
+"Tasarımlarım":{en:"My designs",de:"Meine Entwürfe",ar:"تصاميمي"},
+"Kayıtlı tasarım aç":{en:"Open saved design",de:"Gespeicherten Entwurf öffnen",ar:"فتح تصميم محفوظ"},
+"Kayıt seç":{en:"Choose saved design",de:"Entwurf auswählen",ar:"اختيار تصميم محفوظ"},
+"Tasarım seç":{en:"Select design",de:"Entwurf wählen",ar:"اختر تصميماً"},
+"Seçileni aç":{en:"Open selected",de:"Auswahl öffnen",ar:"فتح المحدد"},
+"Listeyi yenile":{en:"Refresh list",de:"Liste aktualisieren",ar:"تحديث القائمة"},
+"Yedeği indir":{en:"Download backup",de:"Sicherung herunterladen",ar:"تنزيل نسخة احتياطية"},
+"Yedekten aç":{en:"Open backup",de:"Sicherung öffnen",ar:"فتح نسخة احتياطية"},
+"Yedeği aç":{en:"Open backup",de:"Sicherung öffnen",ar:"فتح نسخة احتياطية"},
+"Yedeği aç ve çizimi değiştir":{en:"Open backup and replace design",de:"Sicherung öffnen und Entwurf ersetzen",ar:"فتح النسخة واستبدال التصميم"},
+"Vazgeç":{en:"Cancel",de:"Abbrechen",ar:"إلغاء"},
+"Çizime dön":{en:"Back to design",de:"Zurück zum Entwurf",ar:"العودة إلى التصميم"},
+"Kaydetmeden aç":{en:"Open without saving",de:"Ohne Speichern öffnen",ar:"فتح دون حفظ"},
+"Kaydedilmemiş değişiklikler var":{en:"There are unsaved changes",de:"Es gibt ungespeicherte Änderungen",ar:"توجد تغييرات غير محفوظة"},
+"Kaydedilmemiş değişiklik var.":{en:"There are unsaved changes.",de:"Es gibt ungespeicherte Änderungen.",ar:"توجد تغييرات غير محفوظة."},
+"Bu sürüm hesabında kayıtlı.":{en:"This version is saved to your account.",de:"Diese Version ist in deinem Konto gespeichert.",ar:"هذا الإصدار محفوظ في حسابك."},
+"Bu çizim henüz hesabına kaydedilmedi.":{en:"This design is not saved to your account yet.",de:"Dieser Entwurf ist noch nicht in deinem Konto gespeichert.",ar:"لم يُحفظ هذا التصميم في حسابك بعد."},
+"İşlem sürüyor…":{en:"Working…",de:"Wird verarbeitet…",ar:"جارٍ التنفيذ…"},
+"giriş yap":{en:"sign in",de:"anmelden",ar:"تسجيل الدخول"}
+});
+Object.assign(d,{
+"Bir kayıt açmadan önce ekrandaki değişikliklerini kaydet veya kopya kaydet.":{en:"Save your changes or a copy before opening another design.",de:"Speichere deine Änderungen oder eine Kopie, bevor du einen anderen Entwurf öffnest.",ar:"احفظ تغييراتك أو نسخة منها قبل فتح تصميم آخر."},
+"Bu dosya ekrandaki tasarımın yerini alır. Kaydedilmemiş değişiklikleriniz varsa önce yedek indirin.":{en:"This file replaces the current design. Download a backup first if you have unsaved changes.",de:"Diese Datei ersetzt den aktuellen Entwurf. Lade bei ungespeicherten Änderungen zuerst eine Sicherung herunter.",ar:"سيحل هذا الملف محل التصميم الحالي. نزّل نسخة احتياطية أولاً إذا كانت لديك تغييرات غير محفوظة."},
+"Seçtiğin kaydı açmak ekrandaki değişikliklerin yerini alır.":{en:"Opening this saved design replaces your current changes.",de:"Das Öffnen dieses Entwurfs ersetzt deine aktuellen Änderungen.",ar:"سيؤدي فتح هذا التصميم المحفوظ إلى استبدال تغييراتك الحالية."},
+"Hesaba kayıt için":{en:"To save to your account,",de:"Zum Speichern im Konto",ar:"للحفظ في حسابك،"},
+"Önce mevcut çalışmanın kesim listesini indirebilirsin.":{en:"You can download the current cut list first.",de:"Du kannst zuerst die aktuelle Zuschnittliste herunterladen.",ar:"يمكنك تنزيل قائمة القص الحالية أولاً."}
+});
+Object.assign(d,{
+  "Furnecto tasarım alanı": {
+    "en": "Furnecto design area",
+    "de": "Furnecto Entwurfsbereich",
+    "ar": "مساحة تصميم Furnecto"
+  },
+  "Müşteri olarak mobilya ve renk taslağı oluşturabilir, fotoğrafında görebilirsin. Kesin ölçü düzenleme ve render indirme aktif Usta Pro erişimiyle açılır.": {
+    "en": "As a customer, you can create a furniture and colour draft and view it in your photo. Editing exact dimensions and downloading renders require active Usta Pro access.",
+    "de": "Als Kunde kannst du Möbel und Farben entwerfen und in deinem Foto ansehen. Exakte Maße bearbeiten und Renderbilder herunterladen erfordert einen aktiven Usta-Pro-Zugang.",
+    "ar": "بصفتك عميلاً يمكنك إعداد مسودة للأثاث والألوان وعرضها في صورتك. يتطلب تعديل المقاسات الدقيقة وتنزيل الصور المصيّرة وصول Usta Pro فعالاً."
+  },
+  "Usta Pro erişimini incele": {
+    "en": "Explore Usta Pro access",
+    "de": "Usta-Pro-Zugang ansehen",
+    "ar": "اطّلع على وصول Usta Pro"
+  },
+  "Renkler ekrana ve gerçek malzemeye göre değişir. Üretimden önce ölçüleri ve malzemeyi yerinde usta ile doğrulayın. Furnecto tasarım ve eşleşmeyi kolaylaştırır; bağımsız ustanın uygulama ve malzeme seçiminden, kanunun izin verdiği ölçüde, sorumlu değildir.": {
+    "en": "Colours vary between screens and actual materials. Before production, verify dimensions and materials on site with the professional. Furnecto facilitates design and matching; to the extent permitted by law, it is not responsible for an independent professional’s workmanship or choice of materials.",
+    "de": "Farben können je nach Bildschirm und tatsächlichem Material abweichen. Prüfe vor der Fertigung Maße und Materialien vor Ort mit dem Handwerker. Furnecto erleichtert Entwurf und Vermittlung; soweit gesetzlich zulässig, übernimmt Furnecto keine Verantwortung für die Ausführung oder Materialwahl eines unabhängigen Handwerkers.",
+    "ar": "تختلف الألوان بين الشاشات والخامات الفعلية. قبل التصنيع تحقّق من المقاسات والخامات في الموقع مع الحرفي. يسهّل Furnecto التصميم والتواصل؛ ولا يتحمّل مسؤولية تنفيذ الحرفي المستقل أو اختياره للخامات بالقدر الذي يسمح به القانون."
+  },
+  "Koşullar": {
+    "en": "Terms",
+    "de": "Nutzungsbedingungen",
+    "ar": "الشروط"
+  },
+  "Duvarı hazırla": {
+    "en": "Prepare the wall",
+    "de": "Wand vorbereiten",
+    "ar": "جهّز الجدار"
+  },
+  "Arka": {
+    "en": "Back",
+    "de": "Hinten",
+    "ar": "الخلف"
+  },
+  "Sol": {
+    "en": "Left",
+    "de": "Links",
+    "ar": "اليسار"
+  },
+  "Sağ": {
+    "en": "Right",
+    "de": "Rechts",
+    "ar": "اليمين"
+  },
+  "Ön": {
+    "en": "Front",
+    "de": "Vorne",
+    "ar": "الأمام"
+  },
+  "Üst": {
+    "en": "Top",
+    "de": "Oben",
+    "ar": "الأعلى"
+  },
+  "ÖN": {
+    "en": "FRONT",
+    "de": "VORNE",
+    "ar": "الأمام"
+  },
+  "ÜST": {
+    "en": "TOP",
+    "de": "OBEN",
+    "ar": "الأعلى"
+  },
+  "Arka duvar eni": {
+    "en": "Back wall width",
+    "de": "Breite der Rückwand",
+    "ar": "عرض الجدار الخلفي"
+  },
+  "Sol duvar eni": {
+    "en": "Left wall width",
+    "de": "Breite der linken Wand",
+    "ar": "عرض الجدار الأيسر"
+  },
+  "Sağ duvar eni": {
+    "en": "Right wall width",
+    "de": "Breite der rechten Wand",
+    "ar": "عرض الجدار الأيمن"
+  },
+  "Arka duvar": {
+    "en": "Back wall",
+    "de": "Rückwand",
+    "ar": "الجدار الخلفي"
+  },
+  "Sol duvar": {
+    "en": "Left wall",
+    "de": "Linke Wand",
+    "ar": "الجدار الأيسر"
+  },
+  "Sağ duvar": {
+    "en": "Right wall",
+    "de": "Rechte Wand",
+    "ar": "الجدار الأيمن"
+  },
+  "Paneli kapat": {
+    "en": "Close panel",
+    "de": "Bereich schließen",
+    "ar": "إغلاق اللوحة"
+  },
+  "Modül ekle": {
+    "en": "Add module",
+    "de": "Modul hinzufügen",
+    "ar": "إضافة وحدة"
+  },
+  "Modülü düzenle": {
+    "en": "Edit module",
+    "de": "Modul bearbeiten",
+    "ar": "تعديل الوحدة"
+  },
+  "Düzenle": {
+    "en": "Edit",
+    "de": "Bearbeiten",
+    "ar": "تعديل"
+  },
+  "Duvarda Gör": {
+    "en": "View on wall",
+    "de": "An der Wand ansehen",
+    "ar": "شاهد على الجدار"
+  },
+  "Görseli indir": {
+    "en": "Download image",
+    "de": "Bild herunterladen",
+    "ar": "تنزيل الصورة"
+  },
+  "Fotoğraf yükle; ölçü Usta Pro ile açılır": {
+    "en": "Upload a photo; dimensions require Usta Pro",
+    "de": "Foto hochladen; Maße erfordern Usta Pro",
+    "ar": "ارفع صورة؛ تتطلب المقاسات Usta Pro"
+  },
+  "Dolapları kendi mekânında gör": {
+    "en": "View cabinets in your own room",
+    "de": "Schränke in deinem Raum ansehen",
+    "ar": "شاهد الخزائن في مكانك"
+  },
+  "Cihaz taslağı kaydedildi": {
+    "en": "Draft saved on this device",
+    "de": "Entwurf auf diesem Gerät gespeichert",
+    "ar": "حُفظت المسودة على هذا الجهاز"
+  },
+  "Cihaz taslağı kaydediliyor…": {
+    "en": "Saving draft on this device…",
+    "de": "Entwurf wird auf diesem Gerät gespeichert…",
+    "ar": "جارٍ حفظ المسودة على هذا الجهاز…"
+  },
+  "Çizilecek duvar": {
+    "en": "Wall to design",
+    "de": "Wand auswählen",
+    "ar": "الجدار المراد تصميمه"
+  },
+  "Görünüş": {
+    "en": "View",
+    "de": "Ansicht",
+    "ar": "العرض"
+  },
+  "Fotoğraf / ölçü": {
+    "en": "Photo / dimensions",
+    "de": "Foto / Maße",
+    "ar": "صورة / مقاسات"
+  },
+  "Ölçüler (Usta Pro)": {
+    "en": "Dimensions (Usta Pro)",
+    "de": "Maße (Usta Pro)",
+    "ar": "المقاسات (Usta Pro)"
+  },
+  "Ölçülü rapor · Usta Pro": {
+    "en": "Dimensioned report · Usta Pro",
+    "de": "Maßbericht · Usta Pro",
+    "ar": "تقرير بالمقاسات · Usta Pro"
+  },
+  "1920p sunum": {
+    "en": "1920p presentation",
+    "de": "1920p-Präsentation",
+    "ar": "عرض 1920p"
+  },
+  "Tasarım araçları": {
+    "en": "Design tools",
+    "de": "Entwurfswerkzeuge",
+    "ar": "أدوات التصميم"
+  },
+  "Temiz müşteri sunumu": {
+    "en": "Clean customer presentation",
+    "de": "Übersichtliche Kundenpräsentation",
+    "ar": "عرض واضح للعميل"
+  },
+  "Düzenlemeye dön": {
+    "en": "Back to editing",
+    "de": "Zurück zur Bearbeitung",
+    "ar": "العودة إلى التعديل"
+  },
+  "Sunum": {
+    "en": "Presentation",
+    "de": "Präsentation",
+    "ar": "عرض تقديمي"
+  },
+  "Geri al": {
+    "en": "Undo",
+    "de": "Rückgängig",
+    "ar": "تراجع"
+  },
+  "İleri al": {
+    "en": "Redo",
+    "de": "Wiederholen",
+    "ar": "إعادة"
+  },
+  "Kamerayı aç": {
+    "en": "Open camera",
+    "de": "Kamera öffnen",
+    "ar": "فتح الكاميرا"
+  },
+  "Önce duvarı çek. Gerçek en ve boy düzenlemesi Usta Pro ile açılır.": {
+    "en": "Photograph the wall first. Editing actual width and height requires Usta Pro.",
+    "de": "Fotografiere zuerst die Wand. Tatsächliche Breite und Höhe lassen sich mit Usta Pro bearbeiten.",
+    "ar": "صوّر الجدار أولاً. يتطلب تعديل العرض والارتفاع الفعليين Usta Pro."
+  },
+  "Bir modüle dokun, duvara eklensin. Rengini değiştirebilirsin; kesin ölçüler Usta Pro ile açılır.": {
+    "en": "Tap a module to add it to the wall. You can change its colour; exact dimensions require Usta Pro.",
+    "de": "Tippe auf ein Modul, um es an der Wand hinzuzufügen. Du kannst die Farbe ändern; exakte Maße erfordern Usta Pro.",
+    "ar": "اضغط على وحدة لإضافتها إلى الجدار. يمكنك تغيير لونها؛ تتطلب المقاسات الدقيقة Usta Pro."
+  },
+  "Kullanılan alt duvar": {
+    "en": "Used lower wall space",
+    "de": "Belegter unterer Wandbereich",
+    "ar": "المساحة السفلية المستخدمة"
+  },
+  "Seç": {
+    "en": "Select",
+    "de": "Auswählen",
+    "ar": "تحديد"
+  },
+  "Taşı": {
+    "en": "Move",
+    "de": "Verschieben",
+    "ar": "تحريك"
+  },
+  "Ölçüler": {
+    "en": "Dimensions",
+    "de": "Maße",
+    "ar": "المقاسات"
+  },
+  "Seçili mobilyayı sürükle ·": {
+    "en": "Drag the selected furniture ·",
+    "de": "Ausgewähltes Möbelstück ziehen ·",
+    "ar": "اسحب الأثاث المحدد ·"
+  },
+  "5 cm yakalama açık": {
+    "en": "5 cm snapping enabled",
+    "de": "5-cm-Raster aktiv",
+    "ar": "محاذاة كل 5 سم مفعّلة"
+  },
+  "serbest taşıma": {
+    "en": "free movement",
+    "de": "frei verschieben",
+    "ar": "تحريك حر"
+  },
+  "Modül": {
+    "en": "Module",
+    "de": "Modul",
+    "ar": "وحدة"
+  },
+  "Tahmini parça": {
+    "en": "Estimated parts",
+    "de": "Geschätzte Teile",
+    "ar": "القطع المقدّرة"
+  },
+  "Kalan duvar": {
+    "en": "Remaining wall space",
+    "de": "Verbleibender Wandbereich",
+    "ar": "مساحة الجدار المتبقية"
+  },
+  "Ölçü, raf, kapak ve çekmece": {
+    "en": "Dimensions, shelves, doors and drawers",
+    "de": "Maße, Böden, Türen und Schubladen",
+    "ar": "المقاسات والرفوف والأبواب والأدراج"
+  },
+  "Turuncu çerçeveli modül": {
+    "en": "Module with orange outline",
+    "de": "Modul mit orangefarbener Umrandung",
+    "ar": "الوحدة ذات الإطار البرتقالي"
+  },
+  "Duvar konumu": {
+    "en": "Wall position",
+    "de": "Wandposition",
+    "ar": "الموضع على الجدار"
+  },
+  "Yerden yükseklik": {
+    "en": "Height above floor",
+    "de": "Höhe über dem Boden",
+    "ar": "الارتفاع عن الأرض"
+  },
+  "Çekmece görünümü": {
+    "en": "Drawer front style",
+    "de": "Schubladenfront",
+    "ar": "شكل واجهة الدرج"
+  },
+  "Kapak arkasında iç çekmece": {
+    "en": "Internal drawer behind door",
+    "de": "Innenschublade hinter der Tür",
+    "ar": "درج داخلي خلف الباب"
+  },
+  "Dışarıdan görünen çekmece": {
+    "en": "Visible external drawer",
+    "de": "Sichtbare Außenschublade",
+    "ar": "درج خارجي ظاهر"
+  },
+  "Çekmeceler nereye?": {
+    "en": "Where should drawers go?",
+    "de": "Wo sollen die Schubladen hin?",
+    "ar": "أين توضع الأدراج؟"
+  },
+  "Alta": {
+    "en": "Bottom",
+    "de": "Unten",
+    "ar": "الأسفل"
+  },
+  "Ortaya": {
+    "en": "Middle",
+    "de": "Mitte",
+    "ar": "الوسط"
+  },
+  "Üste": {
+    "en": "Top",
+    "de": "Oben",
+    "ar": "الأعلى"
+  },
+  "Ayak sayısı": {
+    "en": "Leg count",
+    "de": "Anzahl der Füße",
+    "ar": "عدد الأرجل"
+  },
+  "Ayak yüksekliği": {
+    "en": "Leg height",
+    "de": "Fußhöhe",
+    "ar": "ارتفاع الأرجل"
+  },
+  "Baza dört panelden oluşur.": {
+    "en": "The plinth consists of four panels.",
+    "de": "Der Sockel besteht aus vier Platten.",
+    "ar": "تتكون القاعدة من أربعة ألواح."
+  },
+  "3 çekmeceli alt dolap": {
+    "en": "Base cabinet with 3 drawers",
+    "de": "Unterschrank mit 3 Schubladen",
+    "ar": "خزانة سفلية بثلاثة أدراج"
+  },
+  "4 çekmeceli şifonyer": {
+    "en": "Chest with 4 drawers",
+    "de": "Kommode mit 4 Schubladen",
+    "ar": "خزانة بأربعة أدراج"
+  },
+  "Alt çekmece + üst kapak": {
+    "en": "Bottom drawers + upper doors",
+    "de": "Schubladen unten + Türen oben",
+    "ar": "أدراج سفلية + أبواب علوية"
+  },
+  "Üst çekmece + alt kapak": {
+    "en": "Top drawers + lower doors",
+    "de": "Schubladen oben + Türen unten",
+    "ar": "أدراج علوية + أبواب سفلية"
+  },
+  "Mağaza bankosu": {
+    "en": "Store counter",
+    "de": "Ladentheke",
+    "ar": "كاونتر المتجر"
+  },
+  "Mağaza + banko": {
+    "en": "Store + counter",
+    "de": "Laden + Theke",
+    "ar": "متجر + كاونتر"
+  },
+  "← Sola al": {
+    "en": "← Move left",
+    "de": "← Nach links",
+    "ar": "← تحريك لليسار"
+  },
+  "Sağa al →": {
+    "en": "Move right →",
+    "de": "Nach rechts →",
+    "ar": "تحريك لليمين →"
+  },
+  "Render indirmek için aktif Usta Pro erişimi gerekir.": {
+    "en": "Active Usta Pro access is required to download renders.",
+    "de": "Zum Herunterladen von Renderbildern ist ein aktiver Usta-Pro-Zugang erforderlich.",
+    "ar": "يتطلب تنزيل الصور المصيّرة وصول Usta Pro فعالاً."
+  },
+  "Görsel almak için duvar dışındaki veya çakışan modülleri düzelt.": {
+    "en": "Correct modules outside the wall or overlapping other modules before exporting an image.",
+    "de": "Korrigiere Module außerhalb der Wand oder überlappende Module vor dem Bildexport.",
+    "ar": "صحّح الوحدات خارج الجدار أو المتداخلة قبل تصدير الصورة."
+  },
+  "Hazırlanıyor…": {
+    "en": "Preparing…",
+    "de": "Wird vorbereitet…",
+    "ar": "جارٍ التحضير…"
+  },
+  "1920p sunum görselini indir": {
+    "en": "Download 1920p presentation image",
+    "de": "1920p-Präsentationsbild herunterladen",
+    "ar": "تنزيل صورة العرض 1920p"
+  },
+  "Fotoğraftaki yeri ayarla": {
+    "en": "Adjust placement in photo",
+    "de": "Platzierung im Foto anpassen",
+    "ar": "ضبط الموضع في الصورة"
+  },
+  "Perspektifi ayarla": {
+    "en": "Adjust perspective",
+    "de": "Perspektive anpassen",
+    "ar": "ضبط المنظور"
+  },
+  "Köşeleri bitir": {
+    "en": "Finish corners",
+    "de": "Ecken bestätigen",
+    "ar": "إنهاء تحديد الزوايا"
+  },
+  "1–4 noktalarını fotoğraftaki duvarın köşelerine sürükle.": {
+    "en": "Drag points 1–4 to the wall corners in your photo.",
+    "de": "Ziehe die Punkte 1–4 zu den Wandecken im Foto.",
+    "ar": "اسحب النقاط 1–4 إلى زوايا الجدار في صورتك."
+  },
+  "Sıfırla": {
+    "en": "Reset",
+    "de": "Zurücksetzen",
+    "ar": "إعادة ضبط"
+  },
+  "Ayarları aç": {
+    "en": "Open settings",
+    "de": "Einstellungen öffnen",
+    "ar": "فتح الإعدادات"
+  },
+  "Ayarları küçült": {
+    "en": "Collapse settings",
+    "de": "Einstellungen einklappen",
+    "ar": "طيّ الإعدادات"
+  },
+  "Yukarıdaki Kitaplık veya Dolap düğmesine dokun.": {
+    "en": "Tap the Bookcase or Cabinet button above.",
+    "de": "Tippe oben auf Bücherregal oder Schrank.",
+    "ar": "اضغط على زر المكتبة أو الخزانة أعلاه."
+  },
+  "Mobilyayı fotoğrafta istediğin yere sürükle · İndirilen görsel aynı yeri kullanır": {
+    "en": "Drag furniture to the desired position in the photo · The downloaded image uses the same placement",
+    "de": "Ziehe Möbel an die gewünschte Stelle im Foto · Das heruntergeladene Bild verwendet dieselbe Platzierung",
+    "ar": "اسحب الأثاث إلى الموضع المطلوب في الصورة · تستخدم الصورة المنزّلة الموضع نفسه"
+  }
+});
+const originals=new WeakMap<Node,string>(),lastRendered=new WeakMap<Node,string>(),attributeOriginals=new WeakMap<Element,Map<string,{original:string;rendered:string}>>(),attributes=["placeholder","title","aria-label"] as const,longKeys=Object.keys(d).filter(k=>k.length>5).sort((a,b)=>b.length-a.length);
+const reverseLongKeys=(Object.entries(d).flatMap(([tr,row])=>(["en","de","ar"] as const).map(lang=>({translated:row[lang],tr}))).filter(x=>x.translated.length>5).sort((a,b)=>b.translated.length-a.translated.length));
+export function canonicalizeText(raw:string){const key=raw.trim();if(d[key])return raw;for(const[tr,row]of Object.entries(d))for(const lang of ["en","de","ar"] as const)if(row[lang]===key)return raw.replace(key,tr);let next=raw;for(const item of reverseLongKeys)if(next.includes(item.translated))next=next.replaceAll(item.translated,item.tr);return next.replace(/(?:Shelf|Boden|الرف) (\d+)/g,"Raf $1").replace(/(?:Sheet|Platte|اللوح) (\d+)/g,"Plaka $1")}
+export function translateText(raw:string,lang:Lang){if(lang==="tr")return canonicalizeText(raw);const original=canonicalizeText(raw),key=original.trim(),row=d[key];if(row)return original.replace(key,row[lang]);let next=original;for(const k of longKeys)if(next.includes(k))next=next.replaceAll(k,d[k][lang]);return next.replace(/Raf (\d+)/g,lang==="en"?"Shelf $1":lang==="de"?"Boden $1":"الرف $1").replace(/Plaka (\d+)/g,lang==="en"?"Sheet $1":lang==="de"?"Platte $1":"اللوح $1")}
+function apply(lang:Lang){const root=document.body,w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n:Node|null;while(n=w.nextNode()){const el=n.parentElement,current=n.textContent||"";if(!el||el.closest("[data-no-translate],script,style,textarea,code,.message-list")||/^\s*[\d.,%+×/:-]+\s*$/.test(current))continue;if(!originals.has(n)||current!==lastRendered.get(n))originals.set(n,canonicalizeText(current));const raw=originals.get(n)||"",next=translateText(raw,lang);if(n.textContent!==next)n.textContent=next;lastRendered.set(n,next)}root.querySelectorAll<HTMLElement>("[placeholder],[title],[aria-label]").forEach(el=>{if(el.closest("[data-no-translate]"))return;let known=attributeOriginals.get(el);if(!known){known=new Map();attributeOriginals.set(el,known)}attributes.forEach(a=>{const now=el.getAttribute(a);if(!now)return;let state=known.get(a);if(!state||now!==state.rendered){state={original:canonicalizeText(now),rendered:now};known.set(a,state)}const next=translateText(state.original,lang);if(now!==next)el.setAttribute(a,next);state.rendered=next})})}
+const languageListeners=new Set<()=>void>();
+let selectedLanguage:Lang="tr";
+let stopTranslation:(()=>void)|undefined;
+function isLanguage(value:unknown):value is Lang{return value==="tr"||value==="en"||value==="de"||value==="ar"}
+function subscribeLanguage(listener:()=>void){
+ languageListeners.add(listener);
+ if(languageListeners.size===1){
+  try{const saved=localStorage.getItem("olur-language");if(isLanguage(saved))selectedLanguage=saved}catch{}
+  let frame=0;
+  const run=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{document.documentElement.lang=selectedLanguage;document.documentElement.dir=selectedLanguage==="ar"?"rtl":"ltr";apply(selectedLanguage)})};
+  const sync=(event:StorageEvent)=>{if(event.key==="olur-language"&&isLanguage(event.newValue)){selectedLanguage=event.newValue;languageListeners.forEach(fn=>fn());run()}};
+  const observer=new MutationObserver(run);
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});
+  addEventListener("storage",sync);addEventListener("olur-language-change",run);run();
+  stopTranslation=()=>{observer.disconnect();cancelAnimationFrame(frame);removeEventListener("storage",sync);removeEventListener("olur-language-change",run)};
+ }
+ return()=>{languageListeners.delete(listener);if(!languageListeners.size){stopTranslation?.();stopTranslation=undefined}};
+}
+function chooseLanguage(next:Lang){
+ selectedLanguage=next;try{localStorage.setItem("olur-language",next)}catch{}
+ languageListeners.forEach(fn=>fn());dispatchEvent(new Event("olur-language-change"));
+}
+export default function LanguageSwitcher(){
+ const lang=useSyncExternalStore(subscribeLanguage,()=>selectedLanguage,()=>"tr" as Lang);
+ return <label className="language-picker" data-no-translate><Globe2/><select value={lang} onChange={e=>chooseLanguage(e.target.value as Lang)} aria-label="Language"><option value="tr">TR</option><option value="en">EN</option><option value="de">DE</option><option value="ar">AR</option></select></label>
+}

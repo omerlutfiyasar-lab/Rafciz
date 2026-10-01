@@ -1,8 +1,9 @@
+import { isAppAdmin } from "../../../lib/admin-access";
 import {env} from "cloudflare:workers";
 import {getChatGPTUser} from "../../chatgpt-auth";
 
-const owner="omerlutfiyasar@gmail.com";
-async function isOwner(){const user=await getChatGPTUser();return Boolean(user&&user.email.toLowerCase()===owner)}
+
+async function isOwner(){const user=await getChatGPTUser();return Boolean(user&&isAppAdmin(user.email))}
 
 export async function GET(){
  if(!await isOwner())return Response.json({error:"Yetkisiz"},{status:403});
@@ -11,7 +12,7 @@ export async function GET(){
 }
 
 export async function PATCH(req:Request){
- const user=await getChatGPTUser();if(!user||user.email.toLowerCase()!==owner)return Response.json({error:"Yetkisiz"},{status:403});
+ const user=await getChatGPTUser();if(!user||!isAppAdmin(user.email))return Response.json({error:"Yetkisiz"},{status:403});
  let x:Record<string,unknown>;try{x=await req.json()}catch{return Response.json({error:"Geçersiz istek"},{status:400})}
  const id=String(x.id||""),outcome=String(x.outcome||""),resolution=String(x.resolution||"").trim().slice(0,1000),next:Record<string,string>={resume:"in_progress",cancel:"cancelled",complete:"completed"};
  if(!id||!next[outcome]||resolution.length<10)return Response.json({error:"Karar ve en az 10 karakter gerekçe gereklidir."},{status:400});const now=new Date().toISOString();

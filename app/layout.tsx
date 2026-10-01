@@ -19,12 +19,16 @@ import "./sketch-room.css";
 import "./design.css";
 import "./pricing.css";
 import "./membership.css";
+import "./offer-pricing.css";
 import "./customer.css";
 import "./language.css";
 import "./mobile-fixes.css";
+import "./legal-consent.css";
 import "./design-mobile-fix.css";
 import "./design-storage.css";
+import "./legal.css";
 import FloatingQuickLinks from "../components/floating-quick-links";
+import LegalFooter from "../components/legal-footer";
 
 export const metadata: Metadata = {
   title: "Furnecto — Kolay Mobilya ve Raf Tasarımı",
@@ -42,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className="antialiased"><FloatingQuickLinks/>{children}</body>
+      <body className="antialiased"><FloatingQuickLinks/>{children}<LegalFooter/></body>
     </html>
   );
 }

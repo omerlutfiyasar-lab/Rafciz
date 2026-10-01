@@ -25,12 +25,47 @@ test("compiles wall modules into panels, drawers and hardware", async (t) => {
   assert.equal(result.parts.find(part=>part.name==="Alt tabla").w,76.4);
   assert.equal(result.parts.find(part=>part.name==="Ara raf").h,56);
   assert.deepEqual(result.errors, []);
+  const {roomDimensions}=await vite.ssrLoadModule("/lib/manufacturing/room.ts");
+  const external={id:"M-02",name:"Üç çekmece",type:"base",w:60,h:85,d:58,shelves:0,doors:0,drawers:3,drawerFront:"external",drawerZone:"bottom"};
+  const externalModel=compileRoomManufacturing([external]);
+  assert.equal(externalModel.hingeQty,0);
+  assert.equal(externalModel.parts.some(p=>p.name==="Kapak"),false);
+  assert.ok(Math.abs(externalModel.parts.find(p=>p.name==="Çekmece klapası").h-59.4)<1e-8);
+  const dim=roomDimensions(external);
+  assert.ok(Math.abs(dim.drawerFrontHeight*3+dim.drawerGap*4-85)<1e-8);
+  const backModule={...external,w:80,h:200,drawers:0,baseType:"plinth",baseHeight:10};
+  assert.deepEqual(pickBack(roomDimensions(backModule,1.8,.4)),{h:190,w:80,mount:"overlay"});
+  assert.deepEqual(pickBack(roomDimensions(backModule,1.8,.8)),{h:187.2,w:78.2,mount:"grooved"});
+  assert.deepEqual(pickBack(roomDimensions(backModule,1.8,1.8)),{h:186.4,w:76.4,mount:"inset"});
+  const combined={...external,name:"Üst çekmece",drawers:1,doors:2,shelves:1,drawerZone:"top"};
+  const combinedDim=roomDimensions(combined),combinedModel=compileRoomManufacturing([combined]);
+  assert.ok(combinedDim.doorBottom+combinedDim.doorGap+combinedDim.doorHeight<combinedDim.drawerBottom);
+  assert.equal(combinedModel.parts.find(p=>p.name==="Kapak").w,combinedDim.doorHeight);
+  assert.deepEqual(combinedModel.errors,[]);
+  const {parseDesign}=await vite.ssrLoadModule("/lib/design-schema.ts");
+  const parsed=parseDesign("room",{wallW:420,wallH:260,leftWallW:300,rightWallW:300,leftWall:true,rightWall:true,mods:[{...external,id:2,color:"#eeeae1",offset:0}]});
+  assert.equal(parsed.success,true);
+  assert.equal(parsed.data.mods[0].drawerFront,"external");
+  const {roomCutCsv}=await vite.ssrLoadModule("/lib/cut-export.ts");
+  const csv=roomCutCsv(externalModel.parts);
+  assert.ok(csv.startsWith("\uFEFF"));
+  assert.match(csv,/"594"/);
+  assert.match(csv,/4 kenar 1 mm/);
+  assert.match(csv,/Boy yönü; döndürme/);
   const {roomEdgeMeters}=await vite.ssrLoadModule("/lib/manufacturing/room.ts");
   // Two sides + three horizontal fronts + two doors + two drawer fronts.
   assert.ok(Math.abs(roomEdgeMeters(result.parts)-12.578)<1e-8);
   const {roomLayout}=await vite.ssrLoadModule("/lib/room-layout.ts");
   const base={id:1,type:"base",w:80,h:85,d:58,offset:0,wall:"back"};
   const upper={...base,id:2,type:"wall",h:72,d:35};
+  const {fitRoomModule}=await vite.ssrLoadModule("/lib/room-layout.ts");
+  const tall={...base,w:60,h:220};
+  const fitted=fitRoomModule([tall],upper,420,260,300,300);
+  assert.equal(fitted.offset,60);
+  assert.equal(roomLayout([tall,fitted],420,260,300,300).collisions.length,0);
+  assert.equal(fitRoomModule([tall],upper,80,260,300,300),null);
+  const corner=fitRoomModule([base],{...base,id:4,wall:"left"},420,260,300,300);
+  assert.ok(corner.offset>=58);
   const layout=roomLayout([base,upper],420,260,300,300);
   assert.equal(layout.placements[0].x,layout.placements[1].x);
   assert.equal(layout.placements[1].bounds.y,162);
@@ -39,3 +74,5 @@ test("compiles wall modules into panels, drawers and hardware", async (t) => {
   assert.equal(roomLayout([{...base,offset:-1}],420,260,300,300).placements[0].outside,true);
   assert.equal(roomLayout([base,{...base,id:4,wall:"left"}],420,260,300,300).collisions.length,1);
 });
+
+function pickBack(value){return{h:Number(value.backHeight.toFixed(1)),w:Number(value.backWidth.toFixed(1)),mount:value.backMount}}
