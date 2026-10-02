@@ -4,7 +4,7 @@ import {createServer} from 'vite';
 import {fileURLToPath} from 'node:url';
 const vite=await createServer({root:fileURLToPath(new URL('..',import.meta.url)),configFile:false,appType:'custom',server:{middlewareMode:true}});
 after(()=>vite.close());
-const tv={id:'tv-unitesi',name:'TV Ünitesi',kind:'cabinet',w:180,h:65,d:40,shelves:1,sections:3,door:'hinged',tone:'#eeeae1',baseType:'legs',baseHeight:10,legCount:6};
+const tv={id:'tv-unitesi',name:'TV Ünitesi',kind:'cabinet',w:180,h:65,d:40,shelves:1,sections:1,door:'hinged',tone:'#eeeae1',baseType:'legs',baseHeight:10,legCount:6};
 test('template supports survive validation and old saved templates remain compatible',async()=>{
  const {parseDesign}=await vite.ssrLoadModule('/lib/design-schema.ts');
  const saved=parseDesign('template',JSON.parse(JSON.stringify(tv)));
@@ -32,4 +32,13 @@ test('TV unit transfers into a supported room and adds a tall cabinet or shelf w
   assert.deepEqual(compileRoomManufacturing(room.mods).errors,[]);
  }
  assert.throws(()=>templateRoomDesign({...tv,w:10001}));
+});
+
+test('unsupported interior and door systems never silently become a different cabinet',async()=>{
+ const {templateRoomDesign}=await vite.ssrLoadModule('/lib/template-room.ts');
+ for(const change of [{sections:3},{door:'sliding'},{door:'glass'}]){
+  const model={...tv,...change},before=JSON.stringify(model);
+  assert.throws(()=>templateRoomDesign(model),/henüz aktarılamıyor/);
+  assert.equal(JSON.stringify(model),before);
+ }
 });

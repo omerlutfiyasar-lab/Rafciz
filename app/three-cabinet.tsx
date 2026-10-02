@@ -488,6 +488,7 @@ const ThreeCabinet = forwardRef<CabinetRenderHandle,Props>(function ThreeCabinet
       });
       [mat, dark, glass, metal, floor.material].forEach((m) => m.dispose());
       tex.dispose();
+      l.shadow.dispose();
 
     };
   }, [

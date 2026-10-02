@@ -59,3 +59,25 @@ export function fitRoomModule<T extends Module>(modules:T[], candidate:T, width:
  }
  return null;
 }
+
+/** Resize in place; never move neighbours or allow a new collision at a room corner. */
+export function resizeRoomModule<T extends Module>(modules:T[],id:number,size:Partial<Pick<Module,"w"|"h"|"d">>,width:number,height:number,leftWidth:number,rightWidth:number):T[]|null {
+ const current=modules.find(m=>m.id===id);
+ if(!current||!Object.values(size).every(n=>Number.isFinite(n)&&n>0))return null;
+ const before=roomLayout(modules,width,height,leftWidth,rightWidth);
+ const next=modules.map(m=>{
+  // Pin legacy row-based placements before resizing so neighbours do not silently shift.
+  const p=before.placements.find(p=>p.id===m.id)!;
+  const wall=m.wall??"back",limit=wall==="back"?width:wall==="left"?leftWidth:rightWidth;
+  const left=wall==="back"?p.bounds.x+width/2:p.bounds.z;
+  const pinned={...m,offset:0,photoX:left/limit*100,photoY:(height-p.bounds.y-m.h)/height*100};
+  return m.id===id?{...pinned,...size}:pinned;
+ });
+ // Height changes preserve the original floor clearance.
+ const changed=next.find(m=>m.id===id)!;
+ const bottom=before.placements.find(p=>p.id===id)!.bounds.y;
+ changed.photoY=(height-bottom-changed.h)/height*100;
+ const result=roomLayout(next,width,height,leftWidth,rightWidth);
+ if(result.placements.find(p=>p.id===id)?.outside||result.collisions.some(pair=>pair.includes(id)))return null;
+ return next;
+}
