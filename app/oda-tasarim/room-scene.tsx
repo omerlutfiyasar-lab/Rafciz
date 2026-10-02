@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { GripHorizontal, ImageDown, SlidersHorizontal } from "lucide-react";
+import {constructedRoomMesh,constructedFrontFaces} from "../../lib/constructed-room-mesh";
 import * as THREE from "three";
 import type {ProductionSettings} from "../../lib/manufacturing/production";
 import {roomDimensions} from "../../lib/manufacturing/room";
@@ -452,6 +453,13 @@ export default function RoomScene(p: Props) {
       };
     const layout=roomLayout(p.modules,p.wallW,p.wallH,p.leftWallW,p.rightWallW);
     p.modules.forEach((mod) => {
+      if(mod.construction){
+        const place=layout.placements.find(p=>p.id===mod.id)!;
+        const mesh=constructedRoomMesh(mod,p.doorsOpen,p.production?.thickness,p.production?.backThickness,p.production?.doorGap);
+        mesh.scale.setScalar(S);mesh.position.set(place.x*S,place.bounds.y*S,place.z*S);mesh.rotation.y=place.rotation;mesh.userData.moduleId=mod.id;root.add(mesh);clickable.push(mesh);
+        if(mod.id===p.selected){const outline=new THREE.BoxHelper(mesh,0xff7417);root.add(outline)}
+        return;
+      }
       const dimensions = roomDimensions(mod,p.production?.thickness,p.production?.backThickness,p.production?.doorGap);
       const mw = mod.w * S,
         mh = Math.max(.1,dimensions.bodyHeight) * S,
@@ -878,6 +886,8 @@ function photoModuleLayout(p: Props, side: "back" | "left" | "right") {
   return layoutPhotoModules(p.modules, { wallW: p.wallW, wallH: p.wallH, leftWallW: p.leftWallW, rightWallW: p.rightWallW }, side);
 }
 function drawPhotoCabinet(ctx: CanvasRenderingContext2D, m: PhotoModule, x: number, y: number, w: number, h: number,doorsOpen=false,production?:ProductionSettings) {
+  if(m.construction){ctx.save();for(const face of constructedFrontFaces(m,doorsOpen,production?.thickness,production?.backThickness,production?.doorGap)){ctx.beginPath();face.points.forEach(([px,py],i)=>{const sx=x+(px/m.w+.5)*w,sy=y+py/m.h*h;if(i===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy)});ctx.closePath();ctx.fillStyle=face.color;ctx.globalAlpha=face.opacity;ctx.fill()}ctx.restore();return}
+
   const original=roomDimensions(m,production?.thickness,production?.backThickness,production?.doorGap),support=h*original.supportHeight/m.h;
   if(support>0){
     ctx.save();ctx.fillStyle=m.baseType==="legs"?"#474747":m.color;
@@ -934,12 +944,12 @@ function CssCabinets(p: Props & {renderedPhoto?:boolean;surface:RefObject<HTMLDi
         place(m.id, position.x-drag.current.dx, position.y-drag.current.dy);
       }}
       onPointerUp={() => (drag.current.id = 0)} onPointerCancel={() => (drag.current.id = 0)}>
-      <div className="css-inner" style={{bottom:`${dims.supportHeight/m.h*100}%`,background:m.color}}>
-        {(m.doors===0||p.doorsOpen)&&Array.from({ length: m.shelves }, (_, i) => <i key={i} style={{ bottom: `${(dims.doorBottom+(i+1)*dims.doorHeight/(m.shelves+1))/dims.bodyHeight*100}%` }} />)}
+      <div className="css-inner" style={{bottom:m.construction?0:`${dims.supportHeight/m.h*100}%`,background:m.construction?"transparent":m.color,border:m.construction?0:undefined}}>
+        {m.construction?<svg viewBox={`${-m.w/2} 0 ${m.w} ${m.h}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none"}}>{constructedFrontFaces(m,p.doorsOpen,p.production?.thickness,p.production?.backThickness,p.production?.doorGap).map((f,i)=><polygon key={i} points={f.points.map(p=>p.join(',')).join(' ')} fill={f.color} opacity={f.opacity}/>)}</svg>:<>        {(m.doors===0||p.doorsOpen)&&Array.from({ length: m.shelves }, (_, i) => <i key={i} style={{ bottom: `${(dims.doorBottom+(i+1)*dims.doorHeight/(m.shelves+1))/dims.bodyHeight*100}%` }} />)}
         {(dims.external||m.doors===0||p.doorsOpen)&&Array.from({ length: m.drawers || 0 }, (_, i) => <b key={i} style={{bottom:`${(dims.drawerBottom+dims.drawerGap+i*(dims.drawerFrontHeight+dims.drawerGap))/dims.bodyHeight*100}%`,height:`${dims.drawerFrontHeight/dims.bodyHeight*100}%`,left:`${(m.w-dims.drawerFrontWidth)/m.w*50}%`,width:`${dims.drawerFrontWidth/m.w*100}%`,background:m.color}} />)}
-        {m.doors > 0 && Array.from({ length: m.doors }, (_, i) => <span key={i} style={{position:"absolute",left:`${i*100/m.doors}%`,bottom:`${(dims.doorBottom+dims.doorGap)/dims.bodyHeight*100}%`,height:`${dims.doorHeight/dims.bodyHeight*100}%`,width:`${100/m.doors}%`}} className={p.doorsOpen ? "open" : ""} />)}
+        {m.doors > 0 && Array.from({ length: m.doors }, (_, i) => <span key={i} style={{position:"absolute",left:`${i*100/m.doors}%`,bottom:`${(dims.doorBottom+dims.doorGap)/dims.bodyHeight*100}%`,height:`${dims.doorHeight/dims.bodyHeight*100}%`,width:`${100/m.doors}%`}} className={p.doorsOpen ? "open" : ""} />)}</>}
       </div>
-      {dims.supportHeight>0&&<div className="css-support" style={{height:`${dims.supportHeight/m.h*100}%`}}>{m.baseType==="plinth"?<span style={{background:m.color}}/>:Array.from({length:Math.ceil((m.legCount??4)/2)},(_,i)=><i key={i}/>)}</div>}
+      {!m.construction&&dims.supportHeight>0&&<div className="css-support" style={{height:`${dims.supportHeight/m.h*100}%`}}>{m.baseType==="plinth"?<span style={{background:m.color}}/>:Array.from({length:Math.ceil((m.legCount??4)/2)},(_,i)=><i key={i}/>)}</div>}
       {m.id === p.selected && <div className="css-module-measure" aria-live="polite"><b>{m.name}</b>{p.canExport&&<span>{m.w} × {m.h} × {m.d} cm</span>}</div>}
     </div>})}
   </div>;

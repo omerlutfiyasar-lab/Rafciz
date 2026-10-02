@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- User-selected room photos are local data/object URLs and must render without an optimizer round trip. */
+import type {RoomConstruction} from "../../lib/room-construction";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {ArrowLeft,BookOpen,Box,Camera,Check,Copy,DoorOpen,FileText,Grid3X3,ImageDown,ImagePlus,Layers3,Maximize2,Minus,MousePointer2,Move3d,Plus,Redo2,RotateCcw,Ruler,ShoppingCart,Trash2,Undo2,X} from "lucide-react";
@@ -17,7 +18,7 @@ export type ModuleType="base"|"wall"|"tall"|"shelf"|"wardrobe"|"counter";
 export type DrawerZone="bottom"|"middle"|"top";
 export type WallSide="back"|"left"|"right";
 type MobilePanel="wall"|"modules"|"edit"|null;
-export type RoomModule={id:number;type:ModuleType;name:string;w:number;h:number;d:number;color:string;doors:number;shelves:number;drawers:number;drawerZone:DrawerZone;drawerFront?:"internal"|"external";baseType?:"none"|"plinth"|"legs";baseHeight?:number;legCount?:number;offset:number;wall?:WallSide;photoX?:number;photoY?:number};
+export type RoomModule={construction?:RoomConstruction;id:number;type:ModuleType;name:string;w:number;h:number;d:number;color:string;doors:number;shelves:number;drawers:number;drawerZone:DrawerZone;drawerFront?:"internal"|"external";baseType?:"none"|"plinth"|"legs";baseHeight?:number;legCount?:number;offset:number;wall?:WallSide;photoX?:number;photoY?:number};
 type MeasureAccess={signedIn:boolean;allowed:boolean;unlimited?:boolean};
 const library:Record<ModuleType,Omit<RoomModule,"id">>={
  base:{type:"base",name:"Alt dolap",w:80,h:85,d:58,color:"#d9c8b3",doors:2,shelves:1,drawers:0,drawerZone:"bottom",offset:0},
@@ -54,13 +55,15 @@ export default function RoomDesigner({initialDesign,onBack}:{initialDesign?:Room
  useEffect(()=>()=>{cameraStream.current?.getTracks().forEach(track=>track.stop())},[]);
  const startFromBrief=()=>{const text=brief.toLocaleLowerCase("tr-TR");let selectedNeed=need;if(/mutfak|tezgah/.test(text))selectedNeed="kitchen";else if(/gardırop|elbise|askı/.test(text))selectedNeed="wardrobe";else if(/mağaza|dükkan|market|kırtasiye/.test(text))selectedNeed="store";else if(/raf|kitaplık/.test(text))selectedNeed="shelf";let types:readonly ModuleType[]=[];if(selectedNeed==="shelf")types=Array.from({length:Math.max(1,Math.min(6,Math.floor(wallW/80)))},()=>"shelf" as ModuleType);if(selectedNeed==="wardrobe")types=Array.from({length:Math.max(1,Math.min(5,Math.floor(wallW/120)))},()=>"wardrobe" as ModuleType);if(selectedNeed==="kitchen")types=presets[1].types;if(selectedNeed==="store")types=presets[3].types;if(types.length){const color=/ceviz|koyu/.test(text)?"#8a4d27":/beyaz/.test(text)?"#eeeae1":/antrasit|siyah/.test(text)?"#42454a":undefined,baseId=Math.max(idCounter.current,...mods.map(m=>m.id))+1;idCounter.current=baseId+types.length;const candidates=types.map((type,i)=>({...library[type],id:baseId+i,wall:"back" as WallSide,...(color?{color}:{}),...(text.includes("kapak")&&type==="shelf"?{doors:2}:{}),...(text.includes("çekmece")?{drawers:2}:{} )}));const next:RoomModule[]=[];for(const candidate of candidates){const fitted=fitRoomModule(next,candidate,wallW,wallH,leftWallW,rightWallW);if(fitted)next.push(fitted)}if(!next.length){setPlacementNote("Bu ölçülere uygun modül yerleşmedi. Duvar ölçüsünü veya modül türünü değiştir.");return}commit(next);setSelected(next[0].id);setActiveWall("back");setView("front");setPlacementNote(`${next.length} modüllü başlangıç taslağı oluşturuldu. Fotoğrafa uydur düğmesine dokunup yerini ayarla.`);window.setTimeout(()=>setPlacementNote(""),6500)}setNeed(selectedNeed);try{localStorage.setItem("olur-design-brief",JSON.stringify({need:selectedNeed,brief,wallW,wallH}))}catch{setPlacementNote("Taslak oluşturuldu; bu cihazda otomatik kayıt kullanılamıyor.")}setBriefOpen(false)};
  const patch=(key:keyof RoomModule,value:string|number)=>{
+  if(key==="drawers"&&current?.construction&&Number(value)>0){setPlacementNote("Bu bölmeli modelde çekmeceyi Dolap Atölyesi’nde bölüm bazında düzenleyin.");return}
+  if(key==="doors"&&current?.construction?.door==="sliding"&&Number(value)>0)value=Math.max(2,Number(value));
   if((key==="w"||key==="h"||key==="d")&&typeof value==="number"){
    if(key==="h"&&current?.baseType&&current.baseType!=="none")value=Math.max((current.baseHeight??10)+10,value);
    const next=resizeRoomModule(mods,selected,{[key]:value},wallW,wallH,leftWallW,rightWallW);
    if(!next){setPlacementNote("Bu ölçü başka bir modülle çakışıyor veya duvar dışına taşıyor. Önce yer açın.");return}
    commit(next);setPlacementNote("");return;
   }
-  change(xs=>xs.map(x=>x.id===selected?{...x,[key]:value,...(key==="doors"&&value===0&&x.drawerFront==="external"&&x.drawers>0?{shelves:0}:{})}:x));
+  change(xs=>xs.map(x=>x.id===selected?{...x,[key]:value,...(key==="doors"&&Number(value)>0&&x.construction?.door==="open"?{construction:{...x.construction,door:"hinged" as const}}:{}),...(key==="doors"&&value===0&&x.drawerFront==="external"&&x.drawers>0?{shelves:0}:{})}:x));
  };
  const placeOnPhoto=useCallback((id:number,photoX:number,photoY:number)=>{const result=movePhotoModule(mods,{wallW,wallH,leftWallW,rightWallW},id,photoX,photoY,{snap});if(!result.moved){setPlacementNote("Bu konum duvar dışında veya başka bir modülle çakışıyor.");return}undo.current.push(mods);if(undo.current.length>30)undo.current.shift();redo.current=[];setMods(result.modules);setSaved(false);setPlacementNote("")},[mods,wallW,wallH,leftWallW,rightWallW,snap]);
  const stepBack=()=>{const x=undo.current.pop();if(!x)return;redo.current.push(mods);setMods(x)};
@@ -271,7 +274,7 @@ export default function RoomDesigner({initialDesign,onBack}:{initialDesign?:Room
 {current.baseType&&current.baseType!=="none"&&<><NumberBox label={current.baseType==="legs"?"Ayak yüksekliği":"Baza yüksekliği"} value={current.baseHeight??10} set={v=>patch("baseHeight",Math.max(1,Math.min(100,current.h-10,v)))} min={1}/>{current.baseType==="legs"&&<label>Ayak sayısı<input type="number" min={4} max={12} value={current.legCount??4} onChange={e=>patch("legCount",Math.max(4,Math.min(12,Math.round(Number(e.target.value)))))} /></label>}<p>Toplam {current.h} cm = gövde {roomDimensions(current).bodyHeight} cm + {current.baseHeight??10} cm {current.baseType==="legs"?"ayak":"baza"}.{current.baseType==="plinth"?" Baza dört panelden oluşur.":""}</p></>}</div>
 <Counter label="Kapak" value={current.doors} set={v=>patch("doors",v)}/>
 {!(current.drawerFront==="external"&&current.drawers>0&&current.doors===0)&&<Counter label="Raf" value={current.shelves} set={v=>patch("shelves",v)}/>}
-<Counter label="Çekmece" value={current.drawers} set={v=>patch("drawers",v)}/>{current.drawers>0&&<div className="drawer-place">
+{current.construction&&<p>{current.construction.sections} bölüm · {({hinged:"Menteşeli",sliding:"Sürgülü",glass:"Çerçeveli cam",open:"Kapaksız"})[current.construction.door]} · Bölüm başına raf</p>}<Counter label="Çekmece" value={current.drawers} set={v=>patch("drawers",v)}/>{current.drawers>0&&<div className="drawer-place">
 <label>Çekmece görünümü<select value={current.drawerFront??"internal"} onChange={e=>change(xs=>xs.map(m=>m.id===current.id?{...m,drawerFront:e.target.value as "internal"|"external",drawerZone:m.drawerZone==="middle"?"bottom":m.drawerZone,...(e.target.value==="external"&&m.doors===0?{shelves:0}:{})}:m))}><option value="internal">Kapak arkasında iç çekmece</option><option value="external">Dışarıdan görünen çekmece</option></select></label>
 <span>Çekmeceler nereye?</span>
 <div>{([['bottom','Alta'],['middle','Ortaya'],['top','Üste']] as const).filter(([key])=>current.drawerFront!=="external"||key!=="middle").map(([key,label])=>

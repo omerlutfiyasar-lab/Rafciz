@@ -16,7 +16,7 @@ export type CutPanel=RoomPart & {id:string;grain:"length"|"width"|"free";modifie
 
 /** Each physical piece has a stable identity; overrides never modify cabinet geometry. */
 export function productionPanels(parts:RoomPart[],settings:ProductionSettings):CutPanel[]{
-  return parts.flatMap(part=>Array.from({length:part.qty},(_,i)=>{
+  return parts.filter(p=>!p.material||p.material==="panel"||p.material==="back").flatMap(part=>Array.from({length:part.qty},(_,i)=>{
     const id=`${part.moduleId}:${part.name}:${i+1}`,override=settings.overrides[id];
     return {...part,qty:1,id,name:`${part.name} ${i+1}`,originalW:part.w,originalH:part.h,
       w:override?.w??part.w,h:override?.h??part.h,

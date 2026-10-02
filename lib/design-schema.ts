@@ -1,3 +1,4 @@
+import {roomConstructionSchema} from "./room-construction";
 import { z } from "zod";
 import { productionSchema } from "./manufacturing/production";
 const dimension = z.number().finite().positive().max(10000),
@@ -103,6 +104,7 @@ export const roomSchema = z
           baseType: z.enum(["none", "plinth", "legs"]).optional(),
           baseHeight: z.number().finite().min(0).max(100).optional(),
           legCount: z.number().int().min(4).max(12).optional(),
+          construction: roomConstructionSchema.optional(),
           offset: z.number().finite().min(-10000).max(10000),
           wall: z.enum(["back", "left", "right"]).optional(),
           photoX: z.number().finite().min(-100).max(200).optional(),

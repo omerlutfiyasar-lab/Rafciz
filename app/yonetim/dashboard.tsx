@@ -15,7 +15,7 @@ const planNames:Record<string,string>={monthly:"Aylık",six_month:"6 Aylık",yea
 const groups=[
  {title:"Usta Pro üyeliği",items:[["usta_trial_days","Ücretsiz deneme süresi (gün)"],["usta_monthly_fee","Aylık üyelik"],["usta_six_month_fee","6 aylık üyelik"],["usta_yearly_fee","Yıllık üyelik"]]},
  {title:"Levha ve yüzey — m²",items:[["suntalam_m2","Suntalam"],["mdflam_m2","MDF-lam"],["acrylic_m2","Akrilik kapak"],["lake_m2","Lake kapak"],["back_m2","Arkalık"]]},
- {title:"Cam ve alüminyum",items:[["glass_m2","Kapak camı / m²"],["aluminum_profile_m","Alüminyum kapak profili / metre"]]},
+ {title:"Cam ve alüminyum",items:[["sliding_track_m","Sürgü kapak rayı / metre"],["glass_m2","Kapak camı / m²"],["aluminum_profile_m","Alüminyum kapak profili / metre"]]},
  {title:"Kenar ve işlem",items:[["pvc_040_m","0,40 mm PVC / metre"],["pvc_1_m","1 mm PVC / metre"],["cut_piece","Kesim / parça"],["cnc_piece","CNC / parça"]]},
  {title:"Hırdavat — adet/takım",items:[["leg_unit","Dolap ayağı"],["hinge_soft","Frenli menteşe"],["rail_white","Beyaz standart ray"],["rail_telescopic","Teleskopik ray"],["rail_samet","Samet frenli ray"],["rail_blum","Blum frenli ray"],["shelf_pin","Raf pimi"],["confirmat_screw","Vida / bağlantı"],["handle","Kulp"],["drawer_box_supply","Çekmece kutu sarfı"]]},
  {title:"İşçilik ve hizmet",items:[["labor_hour","Saatlik işçilik"],["labor_hours_per_m2","m² başına işçilik saati"],["installation","Montaj sabit"],["transport","Nakliye sabit"]]},

@@ -1,3 +1,4 @@
+import {roomConstructionSchema} from "../../../lib/room-construction";
 import { isAppAdmin } from "../../../lib/admin-access";
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../../chatgpt-auth";
@@ -23,6 +24,7 @@ const defaults: Record<string, number> = {
   back_m2: 0,
   aluminum_profile_m: 0,
   glass_m2: 0,
+  sliding_track_m:0,
   pvc_040_m: 0,
   pvc_1_m: 0,
   cut_piece: 0,
@@ -110,7 +112,9 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ configured: false, price: 0, breakdown: [], error: "Fiyat ayarları şu anda yüklenemedi." }, { status: 503 });
   }
-  const x = (await req.json()) as Record<string, unknown>,
+  let x:Record<string,unknown>;
+  try{const body=await req.json();if(!body||typeof body!=="object"||Array.isArray(body))throw Error();x=body}catch{return Response.json({error:"Fiyat isteği geçersiz."},{status:400})}
+  const
     p = pricing.values,
     w = Math.max(20, Number(x.width) || 80) / 100,
     h = Math.max(20, Number(x.height) || 200) / 100,
@@ -123,7 +127,7 @@ export async function POST(req: Request) {
     drawers = Math.max(0, Math.floor(Number(x.drawers) || 0));
   let roomPlans: ReturnType<typeof productionPlans> | undefined;
   let roomSettings: ProductionSettings | undefined;
-  let legQty = 0;
+  let legQty = 0, slidingTrackMeters=0;
   if (x.production !== undefined) {
     const result = productionSchema.safeParse(x.production);
     if (!result.success)
@@ -297,6 +301,7 @@ export async function POST(req: Request) {
       model.drawers;
   }
   if (x.source === "room") {
+    if(Array.isArray(x.modules)&&x.modules.some(m=>!m||typeof m!=="object"||(m.construction!==undefined&&!roomConstructionSchema.safeParse(m.construction).success)))return Response.json({error:"Modül kapak veya bölme ayarları geçersiz."},{status:400});
     const modules = Array.isArray(x.modules)
       ? x.modules.slice(0, 250).map((value, index) => {
           const row = value as Record<string, unknown>;
@@ -305,6 +310,7 @@ export async function POST(req: Request) {
               row.id === undefined
                 ? `M-${index + 1}`
                 : String(row.id).slice(0, 100),
+            construction:row.construction===undefined?undefined:roomConstructionSchema.parse(row.construction),
             baseType:
               row.baseType === "legs"
                 ? ("legs" as const)
@@ -347,6 +353,8 @@ export async function POST(req: Request) {
         Math.max(0, Math.min(2, Number(x.doorGap) || 0.3)),
     );
     legQty = model.legQty;
+    slidingTrackMeters=model.parts.filter(p=>p.material==="hardware"&&p.name.includes("ray")).reduce((sum,p)=>sum+p.qty*p.w/100,0);
+    aluminumProfileMeters=model.aluminumProfileMeters;glassAreaM2=model.glassAreaM2;
     if (roomSettings) {
       const cuts = productionPanels(model.parts, roomSettings);
       roomPlans = productionPlans(cuts, roomSettings);
@@ -366,7 +374,7 @@ export async function POST(req: Request) {
     bodyParts = model.parts
       .filter(
         (part) =>
-          !part.name.startsWith("Arkalık") &&
+          (!part.material||part.material==="panel") && !part.name.startsWith("Arkalık") &&
           !part.name.startsWith("Çekmece tabanı"),
       )
       .map((part) => ({
@@ -530,6 +538,7 @@ export async function POST(req: Request) {
   if (handleQty > 0) required.add("handle");
   if (aluminumProfileMeters > 0) required.add("aluminum_profile_m");
   if (glassAreaM2 > 0) required.add("glass_m2");
+  if(slidingTrackMeters>0)required.add("sliding_track_m");
   if (actualDrawers > 0) {
     required.add(railPriceKey);
     required.add("drawer_box_supply");
@@ -560,6 +569,7 @@ export async function POST(req: Request) {
     labor = panels * p.labor_hours_per_m2 * p.labor_hour;
   const direct =
     legQty * p.leg_unit +
+    slidingTrackMeters*p.sliding_track_m +
     material +
     backCost +
     edge +
@@ -597,6 +607,7 @@ export async function POST(req: Request) {
       ["Çekmece kutu sarfı", drawerSupplies],
       ["Alüminyum kapak profili", aluminumProfiles],
       ["Kapak camı", glassCost],
+      ["Sürgü kapak rayı",slidingTrackMeters*p.sliding_track_m],
       ["Kesim / CNC", cut],
       ["Gerçek plaka firesi", fire],
       ["İşçilik", labor],

@@ -10,6 +10,7 @@ export type CabinetDrawerGroup = {
   frontHeight?: number;
 };
 export type CabinetManufacturingInput = {
+  doorGap?:number;
   door: CabinetDoor;
   w: number;
   h: number;
@@ -74,9 +75,9 @@ export function hingesPerDoor(height: number) {
 }
 
 /** Door cuts and closed positions share the same centimetre geometry. */
-export function cabinetDoorLayout(input: Pick<CabinetManufacturingInput,"w"|"door"|"doorCount"|"slideOverlap"|"trackDrop"|"drawerGroups"|"dividers">, bodyHeight:number) {
+export function cabinetDoorLayout(input: Pick<CabinetManufacturingInput,"w"|"door"|"doorCount"|"slideOverlap"|"trackDrop"|"drawerGroups"|"dividers"|"doorGap">, bodyHeight:number) {
   if(input.door === "open") return [];
-  const sliding=input.door === "sliding",qty=Math.max(sliding?2:1,input.doorCount),gap=.3,sections=input.dividers+1;
+  const sliding=input.door === "sliding",qty=Math.max(sliding?2:1,input.doorCount),gap=input.doorGap??.3,sections=input.dividers+1;
   const width=sliding?(input.w+input.slideOverlap*(qty-1))/qty:(input.w-gap*(qty+1))/qty;
   return Array.from({length:qty},(_,i)=>{
     const section=Math.min(sections,Math.floor((i+.5)/qty*sections)+1);

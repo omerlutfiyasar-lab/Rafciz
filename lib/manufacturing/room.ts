@@ -1,7 +1,10 @@
+import {roomCabinetInput,type RoomConstruction} from "../room-construction";
+import {compileCabinetManufacturing} from "./cabinet";
 import { hingesPerDoor } from "./cabinet";
 import { backPanelDimensions } from "./back-panel";
 
 export type RoomManufacturingModule = {
+  construction?:RoomConstruction;
   id: string;
   name: string;
   type: string;
@@ -19,6 +22,7 @@ export type RoomManufacturingModule = {
 };
 
 export type RoomPart = {
+  material?: "panel"|"back"|"glass"|"aluminum"|"hardware";
   moduleId: string;
   moduleName: string;
   name: string;
@@ -30,6 +34,8 @@ export type RoomPart = {
 };
 export type RoomManufacturing = {
   parts: RoomPart[];
+  aluminumProfileMeters:number;
+  glassAreaM2:number;
   hingeQty: number;
   shelfPins: number;
   confirmats: number;
@@ -44,7 +50,9 @@ export function roomEdgeMeters(parts: RoomPart[]) {
       (part.qty *
         (part.edge.startsWith("4 kenar")
           ? 2 * (part.w + part.h)
-          : part.edge.startsWith("Ön")
+          : part.edge.startsWith("Ön boy")
+            ? part.h
+            : part.edge.startsWith("Ön")
             ? part.w
             : 0)) /
         100,
@@ -140,8 +148,16 @@ export function compileRoomManufacturing(
   let hingeQty = 0,
     shelfPins = 0,
     confirmats = 0,
-    legQty = 0;
+    legQty = 0, aluminumProfileMeters=0,glassAreaM2=0;
   for (const roomModule of modules) {
+    if(roomModule.construction){
+      const model=compileCabinetManufacturing(roomCabinetInput(roomModule,thickness,backThickness,doorGap));
+      if(roomModule.drawers>0)errors.push(`${roomModule.name}: bölmeli modülde çekmeceler bölüm bazında tanımlanmalı; bu aktarımda çekmece üretimi desteklenmiyor.`);
+      errors.push(...model.errors.map(e=>`${roomModule.name}: ${e}`));
+      parts.push(...model.parts.map(p=>({moduleId:roomModule.id,moduleName:roomModule.name,name:p.name,qty:p.qty,w:p.w,h:p.h,t:p.t,material:p.material,edge:p.material!=='panel'?'Yok':p.name.toLocaleLowerCase('tr').includes('kapak')?'4 kenar 1 mm':['Yan panel','Dikey bölme'].includes(p.name)?'Ön boy 1 mm':'Ön 1 mm'})));
+      hingeQty+=model.hingeQty;shelfPins+=model.shelfPins;confirmats+=model.confirmats;legQty+=model.legQty;aluminumProfileMeters+=model.aluminumProfileMeters;glassAreaM2+=model.glassAreaM2;
+      continue;
+    }
     const dimensions = roomDimensions(
       roomModule,
       thickness,
@@ -314,5 +330,5 @@ export function compileRoomManufacturing(
     shelfPins += roomModule.shelves * 4;
     confirmats += 8;
   }
-  return { parts, hingeQty, shelfPins, confirmats, legQty, errors };
+  return { parts, hingeQty, shelfPins, confirmats, legQty, aluminumProfileMeters,glassAreaM2,errors };
 }

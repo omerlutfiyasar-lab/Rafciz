@@ -1,3 +1,4 @@
+import {constructedRoomMesh} from "./constructed-room-mesh";
 import * as THREE from "three";
 import {roomDimensions} from "./manufacturing/room";
 import type {ProductionSettings} from "./manufacturing/production";
@@ -12,6 +13,10 @@ export function buildPhotoRoomScene(layout:PhotoLayout<RoomModule>[],production?
  const fill=new THREE.DirectionalLight(0xc9ddff,1.3);fill.position.set(80,40,60);scene.add(fill);
  for(const {m,x,y,width,height} of layout){
   if(width<=0||height<=0||m.w<=0||m.h<=0)continue;
+  if(m.construction){
+   const mesh=constructedRoomMesh(m,doorsOpen,production?.thickness,production?.backThickness,production?.doorGap);
+   mesh.scale.set(width/m.w,height/m.h,width/m.w*.35);mesh.position.set(x+width/2,100-y-height,0);mesh.rotation.y=-.11;scene.add(mesh);continue;
+  }
   const dims=roomDimensions(m,production?.thickness,production?.backThickness,production?.doorGap);
   const sx=width/m.w,sy=height/m.h,bodyH=Math.max(.1,dims.bodyHeight*sy),support=Math.max(0,dims.supportHeight*sy);
   const W=width,T=Math.max(.06,Math.min(W*.15,(production?.thickness??1.8)*sx)),D=Math.max(.4,Math.min(W*.3,m.d*sx*.35));

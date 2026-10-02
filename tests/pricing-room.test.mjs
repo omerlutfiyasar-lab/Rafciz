@@ -124,3 +124,22 @@ test("cabinet pricing rejects collisions and accepts the corrected shelf positio
   response=await price({...payload,shelves:0,shelfLevels:[],drawerGroups:[{id:1,qty:2,section:1,level:95}]});assert.equal(response.status,422);assert.match((await response.json()).error,/üst paneli/);
  }finally{await h.close()}
 });
+
+test('transferred glass and sliding cabinets include special materials and reject invalid construction',async()=>{
+ const h=await harness();
+ try{
+  h.state.user={id:'owner',email:'omerlutfiyasar@gmail.com',displayName:'Owner'};
+  const {templateRoomDesign}=await h.vite.ssrLoadModule('/lib/template-room.ts');
+  const room=templateRoomDesign({id:'tv',name:'TV',kind:'cabinet',w:180,h:90,d:40,shelves:2,sections:3,door:'glass',tone:'#eeeeee'});
+  const request=body=>h.pricing.POST(new Request('http://test/api/pricing',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}));
+  const input={source:'room',modules:room.mods,production:room.production};
+  const first=await(await request(input)).json();
+  assert.ok(first.missingPrices.includes('glass_m2'));assert.ok(first.missingPrices.includes('aluminum_profile_m'));
+  for(const key of first.missingPrices)h.db.prepare('INSERT INTO pricing_settings(key,value,updated_at) VALUES(?,?,?)').run(key,10,new Date().toISOString());
+  const priced=await(await request(input)).json();assert.equal(priced.configured,true);assert.ok(priced.quantities.glassAreaM2>0);assert.equal(priced.quantities.shelfPins,24);
+  room.mods[0].construction.door='sliding';room.mods[0].construction.doorLeafMaterial='aluminumGlass';
+  const sliding=await(await request(input)).json();assert.ok(sliding.missingPrices.includes('sliding_track_m'));
+  room.mods[0].construction.sections=-1;assert.equal((await request(input)).status,400);
+  const invalid=await h.pricing.POST(new Request('http://test/api/pricing',{method:'POST',body:'{'}));assert.equal(invalid.status,400);
+ }finally{await h.close()}
+});
