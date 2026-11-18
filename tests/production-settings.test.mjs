@@ -9,11 +9,16 @@ test("supports reduce the body; individual cuts, grain and independent back shee
     const {compileRoomManufacturing,roomDimensions}=await vite.ssrLoadModule("/lib/manufacturing/room.ts");
     const {defaultProduction,productionSchema,productionPanels,productionPlans}=await vite.ssrLoadModule("/lib/manufacturing/production.ts");
     const mod={id:"1",name:"Alt",type:"base",w:80,h:85,d:58,doors:2,shelves:1,drawers:0,baseType:"legs",baseHeight:10,legCount:6};
+    for (const invalid of [{shelves:-1},{doors:1.5},{drawers:Number.NaN}]) {
+      const result=compileRoomManufacturing([{...mod,...invalid}]);
+      assert.ok(result.errors.length>0,"invalid quantities must be rejected");
+      assert.equal(result.parts.length,0,"invalid quantities must not create cutting parts");
+    }
     const model=compileRoomManufacturing([mod]);
     assert.deepEqual(model.errors,[]);assert.equal(model.legQty,6);
     assert.equal(roomDimensions(mod).bodyHeight,75);
     assert.equal(model.parts.find(p=>p.name==="Sol / sağ yan").w,75);
-    assert.equal(model.parts.find(p=>p.name==="Arkalık").w,71.4);
+    assert.equal(model.parts.find(p=>p.name==="Arkalık").w,75); // Default 4 mm overlay back spans the full body height.
     assert.equal(model.parts.find(p=>p.name==="Kapak").w,74.4);
     const plinth=compileRoomManufacturing([{...mod,baseType:"plinth"}]);
     assert.equal(plinth.legQty,0);assert.equal(plinth.parts.find(p=>p.name==="Baza ön / arka").qty,2);

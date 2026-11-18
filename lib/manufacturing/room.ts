@@ -74,7 +74,7 @@ export function roomDimensions(
     | "baseHeight"
   > & { doors?: number },
   thickness = 1.8,
-  backThickness = 1.8,
+  backThickness = 0.4,
   doorGap = 0.3,
 ) {
   const supportHeight =
@@ -140,7 +140,7 @@ export function roomDimensions(
 export function compileRoomManufacturing(
   modules: RoomManufacturingModule[],
   thickness = 1.8,
-  backThickness = 1.8,
+  backThickness = 0.4,
   doorGap = 0.3,
 ): RoomManufacturing {
   const parts: RoomPart[] = [];
@@ -150,6 +150,10 @@ export function compileRoomManufacturing(
     confirmats = 0,
     legQty = 0, aluminumProfileMeters=0,glassAreaM2=0;
   for (const roomModule of modules) {
+    if (![roomModule.shelves, roomModule.doors, roomModule.drawers].every(value => Number.isSafeInteger(value) && value >= 0)) {
+      errors.push(`${roomModule.name}: raf, kapak ve çekmece adetleri negatif olmayan tam sayı olmalı.`);
+      continue;
+    }
     if(roomModule.construction){
       const model=compileCabinetManufacturing(roomCabinetInput(roomModule,thickness,backThickness,doorGap));
       if(roomModule.drawers>0)errors.push(`${roomModule.name}: bölmeli modülde çekmeceler bölüm bazında tanımlanmalı; bu aktarımda çekmece üretimi desteklenmiyor.`);
