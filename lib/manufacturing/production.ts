@@ -11,7 +11,7 @@ export const productionSchema=z.object({
   overrides:z.record(z.string().max(200),z.object({w:size.optional(),h:size.optional(),grain:z.enum(["length","width","free"]).optional()})).refine(v=>Object.keys(v).length<=10000),
 });
 export type ProductionSettings=z.infer<typeof productionSchema>;
-export const defaultProduction:ProductionSettings={sheetW:210,sheetH:280,backSheetW:210,backSheetH:280,thickness:1.8,backThickness:1.8,doorGap:.3,kerf:.4,margin:1,grain:true,overrides:{}};
+export const defaultProduction:ProductionSettings={sheetW:210,sheetH:280,backSheetW:210,backSheetH:280,thickness:1.8,backThickness:.4,doorGap:.3,kerf:.4,margin:1,grain:true,overrides:{}};
 export type CutPanel=RoomPart & {id:string;grain:"length"|"width"|"free";modified:boolean;originalW:number;originalH:number};
 
 /** Each physical piece has a stable identity; overrides never modify cabinet geometry. */
