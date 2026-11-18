@@ -27,3 +27,6 @@ jobs:
         run: npm run lint
       - name: Full application build and tests
         run: npm test
+      - name: Verify build output exists
+        run: |
+          test -d dist || test -d .next || { echo 'No application build output found'; exit 1; }
