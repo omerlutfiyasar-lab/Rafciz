@@ -13,7 +13,7 @@ test("supports reduce the body; individual cuts, grain and independent back shee
     assert.deepEqual(model.errors,[]);assert.equal(model.legQty,6);
     assert.equal(roomDimensions(mod).bodyHeight,75);
     assert.equal(model.parts.find(p=>p.name==="Sol / sağ yan").w,75);
-    assert.equal(model.parts.find(p=>p.name==="Arkalık").w,71.4);
+    assert.equal(model.parts.find(p=>p.name==="Arkalık").w,75); // Default 4 mm overlay back spans the full body height.
     assert.equal(model.parts.find(p=>p.name==="Kapak").w,74.4);
     const plinth=compileRoomManufacturing([{...mod,baseType:"plinth"}]);
     assert.equal(plinth.legQty,0);assert.equal(plinth.parts.find(p=>p.name==="Baza ön / arka").qty,2);
