@@ -150,6 +150,10 @@ export function compileRoomManufacturing(
     confirmats = 0,
     legQty = 0, aluminumProfileMeters=0,glassAreaM2=0;
   for (const roomModule of modules) {
+    if (![roomModule.shelves, roomModule.doors, roomModule.drawers].every(value => Number.isSafeInteger(value) && value >= 0)) {
+      errors.push(`${roomModule.name}: raf, kapak ve çekmece adetleri negatif olmayan tam sayı olmalı.`);
+      continue;
+    }
     if(roomModule.construction){
       const model=compileCabinetManufacturing(roomCabinetInput(roomModule,thickness,backThickness,doorGap));
       if(roomModule.drawers>0)errors.push(`${roomModule.name}: bölmeli modülde çekmeceler bölüm bazında tanımlanmalı; bu aktarımda çekmece üretimi desteklenmiyor.`);
