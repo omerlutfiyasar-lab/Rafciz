@@ -25,3 +25,5 @@ jobs:
         run: node --test tests/back-panel-geometry.test.mjs
       - name: Lint
         run: npm run lint
+      - name: Full application build and tests
+        run: npm test
