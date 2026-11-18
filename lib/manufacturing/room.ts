@@ -74,7 +74,7 @@ export function roomDimensions(
     | "baseHeight"
   > & { doors?: number },
   thickness = 1.8,
-  backThickness = 1.8,
+  backThickness = 0.4,
   doorGap = 0.3,
 ) {
   const supportHeight =
@@ -140,7 +140,7 @@ export function roomDimensions(
 export function compileRoomManufacturing(
   modules: RoomManufacturingModule[],
   thickness = 1.8,
-  backThickness = 1.8,
+  backThickness = 0.4,
   doorGap = 0.3,
 ): RoomManufacturing {
   const parts: RoomPart[] = [];
