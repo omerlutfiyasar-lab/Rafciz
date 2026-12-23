@@ -91,3 +91,30 @@ The timeout defaults can be overridden for a controlled canary with `SITES_INSTA
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+## Hostinger test deployment
+
+Create a separate Node.js web application on a temporary HTTPS hostname.
+Select Next.js, Node.js 22.13 or later, npm, repository root, `npm run build`,
+and `.next` as the output. The application starts with `npm run start`.
+Set these values in the Hostinger environment:
+
+| Key | Value |
+| --- | --- |
+| `FURNECTO_RUNTIME` | `hostinger`, available at build and runtime |
+| `FURNECTO_DATA_DIR` | Absolute path to an existing, private writable directory outside the application checkout and public web root. Confirm it persists across deployments. |
+| `FURNECTO_TEST_EMAILS` | Comma-separated list of approved Google account emails |
+| `AUTH_URL` | The temporary HTTPS application origin |
+| `AUTH_SECRET` | A fresh Auth.js secret |
+| `AUTH_GOOGLE_ID` | Google OAuth web application client ID |
+| `AUTH_GOOGLE_SECRET` | Google OAuth web application client secret |
+
+Register `/api/auth/callback/google` under the temporary HTTPS origin as the
+Google web application redirect URI. SQLite initializes from the checked-in
+migrations on the first database request. The database also stores uploaded
+media. Back up the database before upgrading the test deployment.
+
+The test database starts empty and Google users receive provider-scoped IDs.
+Production migration needs an export of the existing D1 data and R2 objects,
+plus an approved mapping between old account IDs and verified new identities.
+Complete those steps and verify sign-in and data access before moving the domain.

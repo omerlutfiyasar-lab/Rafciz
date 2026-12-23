@@ -3,7 +3,7 @@ import type {D1Database,R2Bucket} from "../worker-configuration";
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 import { rejectCrossOriginMutation, secureResponse } from "../lib/http-security";
-import { enforceRequestLimit, limitedResponse, requestActor } from "../lib/request-limit";
+import { enforceRequestLimit, limitedResponse, requestActor, mutationLimit } from "../lib/request-limit";
 
 interface Env {
   ASSETS: {fetch(request:Request):Promise<Response>};
@@ -36,16 +36,7 @@ const worker = {
     if (rejection) return secureResponse(request, rejection);
 
     if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
-      const policies: Record<string, [number, number]> = {
-        "/api/membership": [5, 3600],
-        "/api/verification": [30, 60],
-        "/api/orders": [10, 3600],
-        "/api/social": [90, 60],
-        "/api/jobs": [45, 60],
-        "/api/customer-projects": [30, 60],
-        "/api/designs": [30, 60],
-      };
-      const [limit, seconds] = policies[url.pathname] || [120, 60];
+      const [limit, seconds] = mutationLimit(url.pathname);
       const userId = request.headers.get("oai-authenticated-user-id") || undefined;
       const actor = await requestActor(request, userId);
       const rate = await enforceRequestLimit(env.DB, `${request.method}:${url.pathname}`, actor, limit, seconds);

@@ -19,6 +19,18 @@ const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
+  if (process.env.FURNECTO_RUNTIME === "hostinger") {
+    const { auth } = await import("@/lib/hostinger/auth");
+    const user = (await auth())?.user;
+    if (!user?.email || !user.id) return null;
+    return {
+      id: user.id,
+      email: user.email,
+      displayName: user.name ?? user.email,
+      fullName: user.name ?? null,
+    };
+  }
+
   const requestHeaders = await headers();
   const email = requestHeaders.get(USER_EMAIL_HEADER);
   const id = requestHeaders.get(USER_ID_HEADER);
@@ -58,7 +70,7 @@ export function chatGPTSignOutPath(returnTo = "/"): string {
   return `${SIGN_OUT_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
 }
 
-function safeRelativeReturnPath(value: string): string {
+export function safeRelativeReturnPath(value: string): string {
   if (!value.startsWith("/") || value.startsWith("//")) return "/";
 
   let url: URL;

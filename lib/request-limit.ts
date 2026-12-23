@@ -1,4 +1,4 @@
-type D1Like={prepare:(sql:string)=>{bind:(...values:unknown[])=>{first:<T>()=>Promise<T|null>}}};
+type D1Like={prepare:(sql:string)=>{bind:(...values:(string|number)[])=>{first:<T>()=>Promise<T|null>}}};
 
 export async function requestActor(req:Request,userId?:string){
  if(userId)return `user:${userId}`;
@@ -14,3 +14,17 @@ export async function enforceRequestLimit(db:D1Like,scope:string,actorKey:string
 }
 
 export function limitedResponse(retryAfter:number){return Response.json({error:"Çok fazla işlem yapıldı. Lütfen biraz bekleyip tekrar deneyin."},{status:429,headers:{"retry-after":String(retryAfter)}})}
+
+const mutationLimits: Record<string, [number, number]> = {
+  "/api/membership": [5, 3600],
+  "/api/verification": [30, 60],
+  "/api/orders": [10, 3600],
+  "/api/social": [90, 60],
+  "/api/jobs": [45, 60],
+  "/api/customer-projects": [30, 60],
+  "/api/designs": [30, 60],
+};
+
+export function mutationLimit(pathname: string): [number, number] {
+  return Object.hasOwn(mutationLimits, pathname) ? mutationLimits[pathname] : [120, 60];
+}
