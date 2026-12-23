@@ -38,3 +38,35 @@ test('direct cut and cabinet entry uses the same server-side Pro entitlement',as
   assert.match(html,/paid tool/);
  }finally{await h.close()}
 });
+
+test('temporary free access opens tools and pauses paid requests while preserving verification', async () => {
+ const h = await harness();
+ const previous = process.env.FURNECTO_FREE_ACCESS;
+ try {
+  process.env.FURNECTO_FREE_ACCESS = '1';
+  const { hasActivePro } = await h.vite.ssrLoadModule('/lib/pro-access.ts');
+  const { default: ProToolGate } = await h.vite.ssrLoadModule('/components/pro-tool-gate.tsx');
+  const expired = { role: 'pro', status: 'active', verificationStatus: 'approved', paidUntil: '2000-01-01' };
+  assert.equal(hasActivePro(expired), true);
+  assert.equal(hasActivePro({ ...expired, verificationStatus: 'pending' }), false);
+  assert.equal(hasActivePro({ ...expired, status: 'suspended' }), false);
+  assert.equal((await (await h.measurementAccess.GET()).json()).allowed, false);
+  h.state.user = h.user('customer');
+  assert.equal((await (await h.measurementAccess.GET()).json()).unlimited, true);
+  assert.match(renderToStaticMarkup(await ProToolGate({title:'Kesim',children:createElement('p',null,'cut tool')})), /cut tool/);
+
+  h.db.prepare("INSERT INTO memberships(user_id,email,role,plan,status,verification_status,paid_until,created_at,updated_at) VALUES('pro','pro@example.test','pro','monthly','active','approved','2000-01-01','2026-09-01','2026-09-01')").run();
+  assert.equal((await h.call('customer', { action: 'conversation', proId: 'pro' }, h.social)).status, 200);
+  const response = await h.call('pro', { plan: 'monthly' }, h.subscriptions);
+  assert.equal(response.status, 409);
+  assert.equal(h.db.prepare("SELECT COUNT(*) AS count FROM subscription_requests").get().count, 0);
+  process.env.FURNECTO_FREE_ACCESS = '0';
+  assert.equal(hasActivePro(expired), false);
+  h.state.user = h.user('customer');
+  assert.equal((await (await h.measurementAccess.GET()).json()).allowed, false);
+ } finally {
+  if (previous === undefined) delete process.env.FURNECTO_FREE_ACCESS;
+  else process.env.FURNECTO_FREE_ACCESS = previous;
+  await h.close();
+ }
+});
