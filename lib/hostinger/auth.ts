@@ -5,11 +5,7 @@ const { auth, handlers, signIn, signOut } = NextAuth(() => ({
   providers: [Google],
   callbacks: {
     signIn({ profile }) {
-      const email = profile?.email?.toLowerCase();
-      const allowedEmails = (process.env.FURNECTO_TEST_EMAILS ?? "")
-        .split(",")
-        .map(value => value.trim().toLowerCase());
-      return Boolean(email && profile?.email_verified === true && allowedEmails.includes(email));
+      return Boolean(profile?.email && profile.email_verified === true);
     },
     jwt({ token, account }) {
       if (account?.provider === "google") {

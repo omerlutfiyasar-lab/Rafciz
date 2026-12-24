@@ -1,3 +1,5 @@
+import { hasTemporaryFreeAccess } from "@/lib/pro-access";
+import { initializeFreeAccess } from "@/lib/account-access";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -23,6 +25,11 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
     const { auth } = await import("@/lib/hostinger/auth");
     const user = (await auth())?.user;
     if (!user?.email || !user.id) return null;
+
+    if (hasTemporaryFreeAccess()) await initializeFreeAccess({
+      id: user.id, email: user.email, name: user.name,
+    });
+
     return {
       id: user.id,
       email: user.email,

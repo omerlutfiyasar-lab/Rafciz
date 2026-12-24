@@ -102,9 +102,8 @@ Set these values in the Hostinger environment:
 | Key | Value |
 | --- | --- |
 | `FURNECTO_RUNTIME` | `hostinger`, available at build and runtime |
-| `FURNECTO_FREE_ACCESS` | Defaults to enabled on Hostinger. Set to `0` to restore paid membership requirements. |
+| `FURNECTO_FREE_ACCESS` | Defaults to a one-time six-month account trial on Hostinger. Set to `0` to restore paid membership requirements. |
 | `FURNECTO_DATA_DIR` | Absolute path to an existing, private writable directory outside the application checkout and public web root. Confirm it persists across deployments. |
-| `FURNECTO_TEST_EMAILS` | Comma-separated list of approved Google account emails |
 | `AUTH_URL` | The temporary HTTPS application origin |
 | `AUTH_SECRET` | A fresh Auth.js secret |
 | `AUTH_GOOGLE_ID` | Google OAuth web application client ID |

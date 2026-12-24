@@ -46,16 +46,22 @@ test('temporary free access opens tools and pauses paid requests while preservin
   process.env.FURNECTO_FREE_ACCESS = '1';
   const { hasActivePro } = await h.vite.ssrLoadModule('/lib/pro-access.ts');
   const { default: ProToolGate } = await h.vite.ssrLoadModule('/components/pro-tool-gate.tsx');
-  const expired = { role: 'pro', status: 'active', verificationStatus: 'approved', paidUntil: '2000-01-01' };
+  const expired = { role: 'pro', status: 'active', verificationStatus: 'not_submitted', paidUntil: '2000-01-01', freeAccessUntil: '2099-01-01' };
   assert.equal(hasActivePro(expired), true);
-  assert.equal(hasActivePro({ ...expired, verificationStatus: 'pending' }), false);
+  assert.equal(hasActivePro({ ...expired, freeAccessUntil: '2000-01-01' }), false);
   assert.equal(hasActivePro({ ...expired, status: 'suspended' }), false);
   assert.equal((await (await h.measurementAccess.GET()).json()).allowed, false);
+  h.db.prepare("INSERT INTO memberships (user_id,email,created_at,updated_at,free_access_until) VALUES ('customer','customer@example.test','2026-01-01','2026-01-01','2099-01-01')").run();
   h.state.user = h.user('customer');
   assert.equal((await (await h.measurementAccess.GET()).json()).unlimited, true);
+  const profile = new FormData();
+  profile.set('city', 'Ankara'); profile.set('specialties', 'Mobilya & Marangoz'); profile.set('legalAccepted', 'true');
+  const registration = await h.profile.POST(new Request('http://test/api/membership', { method: 'POST', body: profile }));
+  assert.equal(registration.status, 200);
+  assert.equal(h.db.prepare("SELECT verification_status FROM memberships WHERE user_id='customer'").get().verification_status, 'not_submitted');
   assert.match(renderToStaticMarkup(await ProToolGate({title:'Kesim',children:createElement('p',null,'cut tool')})), /cut tool/);
 
-  h.db.prepare("INSERT INTO memberships(user_id,email,role,plan,status,verification_status,paid_until,created_at,updated_at) VALUES('pro','pro@example.test','pro','monthly','active','approved','2000-01-01','2026-09-01','2026-09-01')").run();
+  h.db.prepare("INSERT INTO memberships(user_id,email,role,plan,status,verification_status,paid_until,created_at,updated_at,free_access_until) VALUES('pro','pro@example.test','pro','monthly','active','not_submitted','2000-01-01','2026-09-01','2026-09-01','2099-01-01')").run();
   assert.equal((await h.call('customer', { action: 'conversation', proId: 'pro' }, h.social)).status, 200);
   const response = await h.call('pro', { plan: 'monthly' }, h.subscriptions);
   assert.equal(response.status, 409);
@@ -67,6 +73,21 @@ test('temporary free access opens tools and pauses paid requests while preservin
  } finally {
   if (previous === undefined) delete process.env.FURNECTO_FREE_ACCESS;
   else process.env.FURNECTO_FREE_ACCESS = previous;
+  await h.close();
+ }
+});
+
+test('the calendar-month account access date is written once', async () => {
+ const h = await harness();
+ try {
+  const { initializeFreeAccess } = await h.vite.ssrLoadModule('/lib/account-access.ts');
+  const account = { id: 'new-account', email: 'new@example.test', name: 'New' };
+  const start = new Date('2027-08-31T12:00:00Z');
+  await Promise.all([initializeFreeAccess(account, start), initializeFreeAccess(account, start)]);
+  await initializeFreeAccess(account, new Date('2028-03-01T12:00:00Z'));
+  const row = h.db.prepare("SELECT free_access_until FROM memberships WHERE user_id=?").get(account.id);
+  assert.equal(row.free_access_until, '2028-02-29T12:00:00.000Z');
+ } finally {
   await h.close();
  }
 });
