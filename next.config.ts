@@ -1,12 +1,16 @@
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import { securityHeaders } from "./lib/http-security";
 
 const nextConfig: NextConfig = process.env.FURNECTO_RUNTIME === "hostinger"
   ? {
-      turbopack: {
-        resolveAlias: {
-          "cloudflare:workers": "./lib/hostinger/bindings.ts",
-        },
+      experimental: { cpus: 2 },
+      webpack(config, { webpack }) {
+        config.plugins.push(new webpack.NormalModuleReplacementPlugin(
+          /^cloudflare:workers$/,
+          resolve(process.cwd(), "lib/hostinger/bindings.ts"),
+        ));
+        return config;
       },
       async headers() {
         return [

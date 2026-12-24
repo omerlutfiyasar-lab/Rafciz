@@ -8,7 +8,7 @@
   "scripts": {
     "install:ci": "bash scripts/install-ci.sh",
     "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vite",
-    "build": "if [ \"$FURNECTO_RUNTIME\" = hostinger ]; then next build; else bash scripts/build-verified.sh; fi",
+    "build": "if [ \"$FURNECTO_RUNTIME\" = hostinger ]; then next build --webpack; else bash scripts/build-verified.sh; fi",
     "start": "if [ \"$FURNECTO_RUNTIME\" = hostinger ]; then next start; else WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start; fi",
     "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern worker-configuration.d.ts",

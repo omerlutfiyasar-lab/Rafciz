@@ -31,7 +31,11 @@ const library:Record<ModuleType,Omit<RoomModule,"id">>={
 const tones=[["Beyaz","#eeeae1"],["Kaşmir","#b8aa99"],["Meşe","#bd8c57"],["Ceviz","#8a4d27"],["Antrasit","#42454a"],["Kül yeşili","#7b8376"]];
 const presets=[{name:"Kitapçı duvarı",wallW:500,wallH:270,types:["shelf","shelf","shelf","shelf","shelf"]},{name:"Mutfak düz hat",wallW:420,wallH:260,types:["tall","base","base","base","wall","wall"]},{name:"Gardırop duvarı",wallW:360,wallH:260,types:["wardrobe","wardrobe","wardrobe"]},{name:"Mağaza + banko",wallW:520,wallH:280,types:["shelf","shelf","counter","shelf"]}] as const;
 const fresh=()=>[{...library.tall,id:1},{...library.base,id:2},{...library.base,id:3},{...library.wall,id:4,offset:60}];
-export default function RoomDesigner({initialDesign,onBack}:{initialDesign?:RoomDesign;onBack?:()=>void}={}){
+export default function Page() {
+ return <RoomDesigner />;
+}
+
+function RoomDesigner({initialDesign,onBack}:{initialDesign?:RoomDesign;onBack?:()=>void}={}){
  const initialProject=useRef(initialDesign);
  const[hideLeftPanel,setHideLeftPanel]=useState(true),[hideRightPanel,setHideRightPanel]=useState(true),[hideTopPanel,setHideTopPanel]=useState(true);
  const[production,setProduction]=useState<ProductionSettings|undefined>();
