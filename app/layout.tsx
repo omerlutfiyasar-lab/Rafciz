@@ -29,6 +29,7 @@ import "./design-storage.css";
 import "./legal.css";
 import FloatingQuickLinks from "../components/floating-quick-links";
 import LegalFooter from "../components/legal-footer";
+import HayaletHomeShowcase from "../components/hayalet-home-showcase";
 
 export const metadata: Metadata = {
   title: "Furnecto — Kolay Mobilya ve Raf Tasarımı",
@@ -46,7 +47,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className="antialiased"><FloatingQuickLinks/>{children}<LegalFooter/></body>
+      <body className="antialiased"><FloatingQuickLinks/>{children}<HayaletHomeShowcase/><LegalFooter/></body>
     </html>
   );
 }
