@@ -69,7 +69,8 @@ export async function requireChatGPTUser(
 
 export function chatGPTSignInPath(returnTo: string): string {
   const safeReturnTo = safeRelativeReturnPath(returnTo);
-  return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
+  const path = process.env.FURNECTO_RUNTIME === "hostinger" ? "/hostinger-auth/sign-in" : SIGN_IN_PATH;
+  return `${path}?return_to=${encodeURIComponent(safeReturnTo)}`;
 }
 
 export function chatGPTSignOutPath(returnTo = "/"): string {
@@ -96,7 +97,11 @@ function isReservedAuthPath(pathname: string): boolean {
   return (
     pathname === SIGN_IN_PATH ||
     pathname === SIGN_OUT_PATH ||
-    pathname === CALLBACK_PATH
+    pathname === CALLBACK_PATH ||
+    pathname === "/hostinger-auth/sign-in" ||
+    pathname === "/hostinger-auth/sign-out" ||
+    pathname === "/api/auth" ||
+    pathname.startsWith("/api/auth/")
   );
 }
 

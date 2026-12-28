@@ -18,6 +18,13 @@ const nextConfig: NextConfig = process.env.FURNECTO_RUNTIME === "hostinger"
           { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
         ];
       },
+      async redirects() {
+        // Keep Google cookies, callback origin and mutation checks on one hostname.
+        return process.env.AUTH_URL?.replace(/\/$/, "") === "https://furnecto.com"
+          ? [{ source: "/:path*", has: [{ type: "host", value: "www.furnecto.com" }],
+               destination: "https://furnecto.com/:path*", permanent: false }]
+          : [];
+      },
       async rewrites() {
         return [
           { source: "/signin-with-chatgpt", destination: "/hostinger-auth/sign-in" },
