@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import "./three.css";
 import "./cabinet.css";
@@ -47,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className="antialiased"><FloatingQuickLinks/>{children}<HayaletHomeShowcase/><LegalFooter/></body>
+      <body className="antialiased"><FloatingQuickLinks/>{children}<HayaletHomeShowcase/><LegalFooter/><Script src="/gunluk-kesif/home.js" strategy="afterInteractive"/></body>
     </html>
   );
 }
